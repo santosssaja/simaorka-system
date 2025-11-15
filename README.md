@@ -14,7 +14,7 @@ Any changes you make to your deployed app will be automatically pushed to this r
 
 Your project is live at:
 
-**[https://vercel.com/santosssajas-projects/v0-simaorka-system-design](https://vercel.com/santosssajas-projects/v0-simaorka-system-design)**
+**[https://vercel.com/santosssajas-projects/v0-simaorka-system-design](https://vercel.com/santosssajas-projects/simaorka)**
 
 ## Build your app
 
