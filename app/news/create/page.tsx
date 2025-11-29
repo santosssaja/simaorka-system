@@ -1,13 +1,20 @@
-import { currentUser } from '@clerk/nextjs/server'
-import { redirect } from 'next/navigation'
-import { Card } from '@/components/ui/card'
-import { CreateNewsForm } from '@/components/create-news-form'
+import { createServerClient } from "@/lib/supabase/server"
+import { redirect } from "next/navigation"
+import { Card } from "@/components/ui/card"
+import { CreateNewsForm } from "@/components/create-news-form"
 
 export default async function CreateNewsPage() {
-  const user = await currentUser()
-  
-  if (!user) {
-    redirect('/sign-in')
+  const useDummyData = process.env.USE_DUMMY_DATA === "true"
+
+  if (!useDummyData) {
+    const supabase = await createServerClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      redirect("/auth/login")
+    }
   }
 
   return (
@@ -16,9 +23,7 @@ export default async function CreateNewsPage() {
         <div className="max-w-4xl mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl font-bold mb-2">Tulis Artikel Baru</h1>
-            <p className="text-muted-foreground">
-              Bagikan berita dan informasi dari organisasi Anda
-            </p>
+            <p className="text-muted-foreground">Bagikan berita dan informasi dari organisasi Anda</p>
           </div>
 
           <Card className="p-6">

@@ -1,69 +1,80 @@
-import { currentUser } from '@clerk/nextjs/server'
-import { redirect } from 'next/navigation'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Bell, Pin, Plus } from 'lucide-react'
-import Link from 'next/link'
+import { createServerClient } from "@/lib/supabase/server"
+import { redirect } from "next/navigation"
+import { Card } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Bell, Pin, Plus } from "lucide-react"
+import Link from "next/link"
 
 // Mock data
 const announcements = [
   {
-    id: '1',
-    title: 'Penerimaan Anggota Baru UKM Robotika',
-    content: 'Pendaftaran anggota baru UKM Robotika dibuka! Daftar sekarang dan kembangkan skill robotika Anda. Periode pendaftaran: 20-30 November 2024.',
-    organization: 'UKM Robotika',
-    author: 'Budi Santoso',
-    authorRole: 'Ketua',
-    date: '2024-11-20',
+    id: "1",
+    title: "Penerimaan Anggota Baru UKM Robotika",
+    content:
+      "Pendaftaran anggota baru UKM Robotika dibuka! Daftar sekarang dan kembangkan skill robotika Anda. Periode pendaftaran: 20-30 November 2024.",
+    organization: "UKM Robotika",
+    author: "Budi Santoso",
+    authorRole: "Ketua",
+    date: "2024-11-20",
     isPinned: true,
-    category: 'Pendaftaran',
+    category: "Pendaftaran",
   },
   {
-    id: '2',
-    title: 'Rapat Koordinasi BEM - Wajib Hadir',
-    content: 'Kepada seluruh pengurus BEM diharapkan hadir dalam rapat koordinasi pada Jumat, 22 November 2024 pukul 15:00 di Ruang Rapat BEM.',
-    organization: 'BEM Fakultas',
-    author: 'Siti Rahmawati',
-    authorRole: 'Sekretaris',
-    date: '2024-11-19',
+    id: "2",
+    title: "Rapat Koordinasi BEM - Wajib Hadir",
+    content:
+      "Kepada seluruh pengurus BEM diharapkan hadir dalam rapat koordinasi pada Jumat, 22 November 2024 pukul 15:00 di Ruang Rapat BEM.",
+    organization: "BEM Fakultas",
+    author: "Siti Rahmawati",
+    authorRole: "Sekretaris",
+    date: "2024-11-19",
     isPinned: true,
-    category: 'Rapat',
+    category: "Rapat",
   },
   {
-    id: '3',
-    title: 'Lomba Design Poster HIMATIKA 2024',
-    content: 'HIMATIKA mengadakan lomba design poster dengan tema "Technology for Humanity". Total hadiah 5 juta rupiah! Daftar sekarang.',
-    organization: 'HIMATIKA',
-    author: 'Ahmad Fauzi',
-    authorRole: 'Ketua Divisi Media',
-    date: '2024-11-18',
+    id: "3",
+    title: "Lomba Design Poster HIMATIKA 2024",
+    content:
+      'HIMATIKA mengadakan lomba design poster dengan tema "Technology for Humanity". Total hadiah 5 juta rupiah! Daftar sekarang.',
+    organization: "HIMATIKA",
+    author: "Ahmad Fauzi",
+    authorRole: "Ketua Divisi Media",
+    date: "2024-11-18",
     isPinned: false,
-    category: 'Kompetisi',
+    category: "Kompetisi",
   },
   {
-    id: '4',
-    title: 'Laporan Keuangan Semester 1 Disetujui',
-    content: 'Laporan keuangan UKM Robotika semester 1 tahun 2024 telah disetujui dalam rapat pleno. Dokumen lengkap dapat diakses di portal organisasi.',
-    organization: 'UKM Robotika',
-    author: 'Dewi Lestari',
-    authorRole: 'Bendahara',
-    date: '2024-11-15',
+    id: "4",
+    title: "Laporan Keuangan Semester 1 Disetujui",
+    content:
+      "Laporan keuangan UKM Robotika semester 1 tahun 2024 telah disetujui dalam rapat pleno. Dokumen lengkap dapat diakses di portal organisasi.",
+    organization: "UKM Robotika",
+    author: "Dewi Lestari",
+    authorRole: "Bendahara",
+    date: "2024-11-15",
     isPinned: false,
-    category: 'Keuangan',
+    category: "Keuangan",
   },
 ]
 
 export default async function AnnouncementsPage() {
-  const user = await currentUser()
-  
-  if (!user) {
-    redirect('/sign-in')
+  const useDummyData = process.env.USE_DUMMY_DATA === "true"
+
+  if (!useDummyData) {
+    const supabase = await createServerClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      redirect("/auth/login")
+    }
   }
 
-  const pinnedAnnouncements = announcements.filter(a => a.isPinned)
-  const regularAnnouncements = announcements.filter(a => !a.isPinned)
+  const pinnedAnnouncements = announcements.filter((a) => a.isPinned)
+  const regularAnnouncements = announcements.filter((a) => !a.isPinned)
 
   return (
     <div className="min-h-screen bg-muted/30">
@@ -99,11 +110,13 @@ export default async function AnnouncementsPage() {
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <span>{announcement.organization}</span>
                         <span>•</span>
-                        <span>{new Date(announcement.date).toLocaleDateString('id-ID', {
-                          day: 'numeric',
-                          month: 'long',
-                          year: 'numeric'
-                        })}</span>
+                        <span>
+                          {new Date(announcement.date).toLocaleDateString("id-ID", {
+                            day: "numeric",
+                            month: "long",
+                            year: "numeric",
+                          })}
+                        </span>
                       </div>
                     </div>
                     <Bell className="h-5 w-5 text-primary" />
@@ -114,7 +127,12 @@ export default async function AnnouncementsPage() {
                   <div className="flex items-center gap-3">
                     <Avatar className="h-8 w-8">
                       <AvatarImage src="/placeholder.svg" alt={announcement.author} />
-                      <AvatarFallback>{announcement.author.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                      <AvatarFallback>
+                        {announcement.author
+                          .split(" ")
+                          .map((n) => n[0])
+                          .join("")}
+                      </AvatarFallback>
                     </Avatar>
                     <div>
                       <div className="text-sm font-medium">{announcement.author}</div>
@@ -141,11 +159,13 @@ export default async function AnnouncementsPage() {
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <span>{announcement.organization}</span>
                       <span>•</span>
-                      <span>{new Date(announcement.date).toLocaleDateString('id-ID', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric'
-                      })}</span>
+                      <span>
+                        {new Date(announcement.date).toLocaleDateString("id-ID", {
+                          day: "numeric",
+                          month: "long",
+                          year: "numeric",
+                        })}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -155,7 +175,12 @@ export default async function AnnouncementsPage() {
                 <div className="flex items-center gap-3">
                   <Avatar className="h-8 w-8">
                     <AvatarImage src="/placeholder.svg" alt={announcement.author} />
-                    <AvatarFallback>{announcement.author.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                    <AvatarFallback>
+                      {announcement.author
+                        .split(" ")
+                        .map((n) => n[0])
+                        .join("")}
+                    </AvatarFallback>
                   </Avatar>
                   <div>
                     <div className="text-sm font-medium">{announcement.author}</div>

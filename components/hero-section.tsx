@@ -1,13 +1,32 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { ArrowRight, Sparkles } from 'lucide-react'
+import { ArrowRight, Sparkles } from "lucide-react"
 import Link from "next/link"
 import { motion } from "framer-motion"
-import { useAuth } from "@clerk/nextjs"
+import { useEffect, useState } from "react"
+import { createBrowserClient } from "@/lib/supabase/client"
 
 export function HeroSection() {
-  const { isSignedIn } = useAuth()
+  const [isSignedIn, setIsSignedIn] = useState(false)
+
+  useEffect(() => {
+    const supabase = createBrowserClient()
+
+    // Check initial auth state
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      setIsSignedIn(!!user)
+    })
+
+    // Listen for auth changes
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      setIsSignedIn(!!session?.user)
+    })
+
+    return () => subscription.unsubscribe()
+  }, [])
 
   return (
     <section className="relative pt-32 pb-20 lg:pt-40 lg:pb-32 overflow-hidden">
@@ -31,12 +50,12 @@ export function HeroSection() {
             </div>
 
             <h1 className="text-4xl lg:text-6xl font-bold text-balance leading-tight">
-              Kelola Organisasi Kampusmu dengan{" "}
-              <span className="text-primary">Mudah, Terpusat</span>, dan Modern!
+              Kelola Organisasi Kampusmu dengan <span className="text-primary">Mudah, Terpusat</span>, dan Modern!
             </h1>
 
             <p className="text-lg text-muted-foreground text-pretty leading-relaxed">
-              Sistem terintegrasi untuk mempermudah pengelolaan organisasi kemahasiswaan, mulai dari pendaftaran anggota, perencanaan acara, hingga laporan keuangan—semua dalam satu platform.
+              Sistem terintegrasi untuk mempermudah pengelolaan organisasi kemahasiswaan, mulai dari pendaftaran
+              anggota, perencanaan acara, hingga laporan keuangan—semua dalam satu platform.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4">
@@ -49,13 +68,13 @@ export function HeroSection() {
                 </Button>
               ) : (
                 <Button size="lg" className="text-base" asChild>
-                  <Link href="/sign-up">
+                  <Link href="/auth/sign-up">
                     Mulai Sekarang
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </Link>
                 </Button>
               )}
-              <Button size="lg" variant="outline" className="text-base" asChild>
+              <Button size="lg" variant="outline" className="text-base bg-transparent" asChild>
                 <Link href="#fitur">Pelajari Lebih Lanjut</Link>
               </Button>
             </div>
@@ -94,7 +113,7 @@ export function HeroSection() {
             {/* Floating cards */}
             <motion.div
               animate={{ y: [0, -10, 0] }}
-              transition={{ duration: 3, repeat: Infinity }}
+              transition={{ duration: 3, repeat: Number.POSITIVE_INFINITY }}
               className="absolute -top-4 -right-4 bg-card p-4 rounded-xl shadow-lg border border-border"
             >
               <div className="text-sm font-medium">Acara Mendatang</div>
@@ -102,7 +121,7 @@ export function HeroSection() {
             </motion.div>
             <motion.div
               animate={{ y: [0, 10, 0] }}
-              transition={{ duration: 3, repeat: Infinity, delay: 0.5 }}
+              transition={{ duration: 3, repeat: Number.POSITIVE_INFINITY, delay: 0.5 }}
               className="absolute -bottom-4 -left-4 bg-card p-4 rounded-xl shadow-lg border border-border"
             >
               <div className="text-sm font-medium">Organisasi Aktif</div>

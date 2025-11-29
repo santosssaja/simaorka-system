@@ -1,18 +1,38 @@
-import { currentUser } from '@clerk/nextjs/server'
-import { redirect } from 'next/navigation'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Building2, Calendar, Users, Bell } from 'lucide-react'
-import Link from 'next/link'
+import { createServerClient } from "@/lib/supabase/server"
+import { redirect } from "next/navigation"
+import { Card } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Building2, Calendar, Users, Bell } from "lucide-react"
+import Link from "next/link"
 
 export default async function DashboardPage() {
-  const user = await currentUser()
-  
-  if (!user) {
-    redirect('/sign-in')
+  const useDummyData = process.env.USE_DUMMY_DATA === "true"
+
+  let user = null
+  let profile = null
+
+  if (!useDummyData) {
+    const supabase = await createServerClient()
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser()
+
+    if (!authUser) {
+      redirect("/auth/login")
+    }
+
+    user = authUser
+
+    const { data: profileData } = await supabase.from("profiles").select("*").eq("id", authUser.id).single()
+
+    profile = profileData
+  } else {
+    // Use dummy data
+    user = { id: "dummy-user", email: "user@example.com" }
+    profile = { full_name: "Demo User", role: "member" }
   }
 
-  const firstName = user.firstName || 'Pengguna'
+  const firstName = profile?.full_name?.split(" ")[0] || "Pengguna"
 
   return (
     <div className="min-h-screen bg-muted/30">
@@ -76,7 +96,7 @@ export default async function DashboardPage() {
           <Card className="lg:col-span-2 p-6">
             <h2 className="text-xl font-semibold mb-4">Aksi Cepat</h2>
             <div className="grid sm:grid-cols-2 gap-4">
-              <Button variant="outline" className="justify-start h-auto py-4" asChild>
+              <Button variant="outline" className="justify-start h-auto py-4 bg-transparent" asChild>
                 <Link href="/organizations">
                   <Building2 className="mr-3 h-5 w-5" />
                   <div className="text-left">
@@ -85,7 +105,7 @@ export default async function DashboardPage() {
                   </div>
                 </Link>
               </Button>
-              <Button variant="outline" className="justify-start h-auto py-4" asChild>
+              <Button variant="outline" className="justify-start h-auto py-4 bg-transparent" asChild>
                 <Link href="/events">
                   <Calendar className="mr-3 h-5 w-5" />
                   <div className="text-left">
@@ -94,7 +114,7 @@ export default async function DashboardPage() {
                   </div>
                 </Link>
               </Button>
-              <Button variant="outline" className="justify-start h-auto py-4" asChild>
+              <Button variant="outline" className="justify-start h-auto py-4 bg-transparent" asChild>
                 <Link href="/members">
                   <Users className="mr-3 h-5 w-5" />
                   <div className="text-left">
@@ -103,7 +123,7 @@ export default async function DashboardPage() {
                   </div>
                 </Link>
               </Button>
-              <Button variant="outline" className="justify-start h-auto py-4" asChild>
+              <Button variant="outline" className="justify-start h-auto py-4 bg-transparent" asChild>
                 <Link href="/news">
                   <Bell className="mr-3 h-5 w-5" />
                   <div className="text-left">

@@ -1,13 +1,20 @@
-import { currentUser } from '@clerk/nextjs/server'
-import { redirect } from 'next/navigation'
-import { Card } from '@/components/ui/card'
-import { CreateOrganizationForm } from '@/components/create-organization-form'
+import { createServerClient } from "@/lib/supabase/server"
+import { redirect } from "next/navigation"
+import { Card } from "@/components/ui/card"
+import { CreateOrganizationForm } from "@/components/create-organization-form"
 
 export default async function CreateOrganizationPage() {
-  const user = await currentUser()
-  
-  if (!user) {
-    redirect('/sign-in')
+  const useDummyData = process.env.USE_DUMMY_DATA === "true"
+
+  if (!useDummyData) {
+    const supabase = await createServerClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      redirect("/auth/login")
+    }
   }
 
   return (
@@ -17,7 +24,8 @@ export default async function CreateOrganizationPage() {
           <div className="mb-8">
             <h1 className="text-3xl font-bold mb-2">Ajukan Organisasi Baru</h1>
             <p className="text-muted-foreground">
-              Isi formulir di bawah untuk mengajukan pembuatan organisasi baru. Pengajuan akan direview oleh admin kampus.
+              Isi formulir di bawah untuk mengajukan pembuatan organisasi baru. Pengajuan akan direview oleh admin
+              kampus.
             </p>
           </div>
 

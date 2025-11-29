@@ -1,13 +1,20 @@
-import { currentUser } from '@clerk/nextjs/server'
-import { redirect } from 'next/navigation'
-import { Card } from '@/components/ui/card'
-import { CreateEventForm } from '@/components/create-event-form'
+import { createServerClient } from "@/lib/supabase/server"
+import { redirect } from "next/navigation"
+import { Card } from "@/components/ui/card"
+import { CreateEventForm } from "@/components/create-event-form"
 
 export default async function CreateEventPage() {
-  const user = await currentUser()
-  
-  if (!user) {
-    redirect('/sign-in')
+  const useDummyData = process.env.USE_DUMMY_DATA === "true"
+
+  if (!useDummyData) {
+    const supabase = await createServerClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      redirect("/auth/login")
+    }
   }
 
   return (
@@ -16,9 +23,7 @@ export default async function CreateEventPage() {
         <div className="max-w-3xl mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl font-bold mb-2">Buat Acara Baru</h1>
-            <p className="text-muted-foreground">
-              Buat dan kelola acara organisasi Anda
-            </p>
+            <p className="text-muted-foreground">Buat dan kelola acara organisasi Anda</p>
           </div>
 
           <Card className="p-6">

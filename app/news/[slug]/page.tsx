@@ -1,20 +1,21 @@
-import { currentUser } from '@clerk/nextjs/server'
-import { redirect, notFound } from 'next/navigation'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Separator } from '@/components/ui/separator'
-import { Eye, MessageSquare, Share2, Bookmark, Calendar, User } from 'lucide-react'
-import Link from 'next/link'
+import { createServerClient } from "@/lib/supabase/server"
+import { redirect, notFound } from "next/navigation"
+import { Card } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Separator } from "@/components/ui/separator"
+import { Eye, MessageSquare, Share2, Bookmark, Calendar } from "lucide-react"
+import Link from "next/link"
 
 // Mock data
 const articlesData = {
-  'ukm-robotika-juara-kompetisi-nasional': {
-    id: '1',
-    title: 'UKM Robotika Raih Juara 1 Kompetisi Nasional',
-    slug: 'ukm-robotika-juara-kompetisi-nasional',
-    excerpt: 'Tim UKM Robotika berhasil meraih juara pertama dalam Kompetisi Robot Indonesia 2024 yang diselenggarakan di Jakarta.',
+  "ukm-robotika-juara-kompetisi-nasional": {
+    id: "1",
+    title: "UKM Robotika Raih Juara 1 Kompetisi Nasional",
+    slug: "ukm-robotika-juara-kompetisi-nasional",
+    excerpt:
+      "Tim UKM Robotika berhasil meraih juara pertama dalam Kompetisi Robot Indonesia 2024 yang diselenggarakan di Jakarta.",
     content: `
 Tim UKM Robotika Universitas berhasil menorehkan prestasi membanggakan dengan meraih juara pertama dalam Kompetisi Robot Indonesia 2024. Kompetisi yang diselenggarakan di Jakarta Convention Center pada tanggal 18-20 November 2024 ini diikuti oleh 50 tim dari berbagai universitas di seluruh Indonesia.
 
@@ -26,16 +27,16 @@ Tim UKM Robotika terdiri dari 8 mahasiswa dari berbagai jurusan teknik yang beke
 
 Prestasi ini diharapkan dapat memotivasi mahasiswa lain untuk terus berinovasi dan mengembangkan teknologi robotika di Indonesia. UKM Robotika juga berencana untuk mengadakan workshop dan sharing session untuk berbagi pengalaman dan pengetahuan kepada anggota baru.
     `,
-    image: '/placeholder.svg?key=article1',
-    organization: 'UKM Robotika',
-    author: 'Ahmad Fauzi',
-    authorRole: 'Divisi Media',
-    authorAvatar: '/placeholder.svg?key=author1',
-    date: '2024-11-20',
-    category: 'Prestasi',
+    image: "/placeholder.svg?key=article1",
+    organization: "UKM Robotika",
+    author: "Ahmad Fauzi",
+    authorRole: "Divisi Media",
+    authorAvatar: "/placeholder.svg?key=author1",
+    date: "2024-11-20",
+    category: "Prestasi",
     views: 1245,
     comments: 23,
-    tags: ['robotika', 'kompetisi', 'prestasi', 'teknologi'],
+    tags: ["robotika", "kompetisi", "prestasi", "teknologi"],
   },
 }
 
@@ -44,15 +45,22 @@ export default async function NewsDetailPage({
 }: {
   params: Promise<{ slug: string }>
 }) {
-  const user = await currentUser()
+  const useDummyData = process.env.USE_DUMMY_DATA === "true"
   const { slug } = await params
-  
-  if (!user) {
-    redirect('/sign-in')
+
+  if (!useDummyData) {
+    const supabase = await createServerClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      redirect("/auth/login")
+    }
   }
 
   const article = articlesData[slug as keyof typeof articlesData]
-  
+
   if (!article) {
     notFound()
   }
@@ -70,8 +78,8 @@ export default async function NewsDetailPage({
           <Card className="overflow-hidden">
             {/* Article Header */}
             <div className="aspect-[21/9] overflow-hidden">
-              <img 
-                src={article.image || "/placeholder.svg"} 
+              <img
+                src={article.image || "/placeholder.svg"}
                 alt={article.title}
                 className="w-full h-full object-cover"
               />
@@ -83,11 +91,13 @@ export default async function NewsDetailPage({
                 <Badge>{article.category}</Badge>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Calendar className="h-4 w-4" />
-                  <span>{new Date(article.date).toLocaleDateString('id-ID', {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric'
-                  })}</span>
+                  <span>
+                    {new Date(article.date).toLocaleDateString("id-ID", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </span>
                 </div>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Eye className="h-4 w-4" />
@@ -100,16 +110,19 @@ export default async function NewsDetailPage({
               </div>
 
               {/* Title */}
-              <h1 className="text-4xl lg:text-5xl font-bold mb-6 text-balance">
-                {article.title}
-              </h1>
+              <h1 className="text-4xl lg:text-5xl font-bold mb-6 text-balance">{article.title}</h1>
 
               {/* Author Info */}
               <div className="flex items-center justify-between mb-8 pb-8 border-b">
                 <div className="flex items-center gap-4">
                   <Avatar className="h-12 w-12">
                     <AvatarImage src={article.authorAvatar || "/placeholder.svg"} alt={article.author} />
-                    <AvatarFallback>{article.author.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                    <AvatarFallback>
+                      {article.author
+                        .split(" ")
+                        .map((n) => n[0])
+                        .join("")}
+                    </AvatarFallback>
                   </Avatar>
                   <div>
                     <div className="font-semibold">{article.author}</div>
@@ -130,13 +143,14 @@ export default async function NewsDetailPage({
 
               {/* Article Content */}
               <div className="prose prose-lg max-w-none mb-8">
-                {article.content.split('\n\n').map((paragraph, index) => (
-                  paragraph.trim() && (
-                    <p key={index} className="text-foreground leading-relaxed mb-6">
-                      {paragraph.trim()}
-                    </p>
-                  )
-                ))}
+                {article.content.split("\n\n").map(
+                  (paragraph, index) =>
+                    paragraph.trim() && (
+                      <p key={index} className="text-foreground leading-relaxed mb-6">
+                        {paragraph.trim()}
+                      </p>
+                    ),
+                )}
               </div>
 
               {/* Tags */}
@@ -144,7 +158,9 @@ export default async function NewsDetailPage({
                 <div className="flex items-center gap-2 flex-wrap mb-8">
                   <span className="text-sm font-medium">Tags:</span>
                   {article.tags.map((tag) => (
-                    <Badge key={tag} variant="secondary">{tag}</Badge>
+                    <Badge key={tag} variant="secondary">
+                      {tag}
+                    </Badge>
                   ))}
                 </div>
               )}
@@ -156,9 +172,7 @@ export default async function NewsDetailPage({
                 <h2 className="text-2xl font-semibold mb-6">Komentar ({article.comments})</h2>
                 <div className="space-y-6">
                   <Card className="p-6">
-                    <p className="text-muted-foreground text-center py-8">
-                      Sistem komentar akan segera tersedia
-                    </p>
+                    <p className="text-muted-foreground text-center py-8">Sistem komentar akan segera tersedia</p>
                   </Card>
                 </div>
               </div>

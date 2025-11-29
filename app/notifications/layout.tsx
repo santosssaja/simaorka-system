@@ -1,14 +1,10 @@
-import { Navbar } from "@/components/navbar"
+import type React from "react"
+import { AppLayout } from "@/components/app-layout"
 
 export default function NotificationsLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  return (
-    <>
-      <Navbar />
-      {children}
-    </>
-  )
+  return <AppLayout>{children}</AppLayout>
 }

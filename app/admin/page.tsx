@@ -1,8 +1,8 @@
-import { currentUser } from '@clerk/nextjs/server'
-import { redirect } from 'next/navigation'
-import { Card } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Building2, Users, Calendar, FileText, AlertCircle, TrendingUp } from 'lucide-react'
+import { createServerClient } from "@/lib/supabase/server"
+import { redirect } from "next/navigation"
+import { Card } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { Building2, Users, Calendar, FileText, AlertCircle, TrendingUp } from "lucide-react"
 
 // Mock data - will be replaced with real data
 const stats = {
@@ -16,47 +16,59 @@ const stats = {
 
 const recentActivities = [
   {
-    id: '1',
-    type: 'org_request',
-    title: 'Pengajuan Organisasi Baru',
-    description: 'UKM Fotografi mengajukan pendaftaran organisasi',
-    timestamp: '2024-11-20T10:30:00',
-    status: 'pending',
+    id: "1",
+    type: "org_request",
+    title: "Pengajuan Organisasi Baru",
+    description: "UKM Fotografi mengajukan pendaftaran organisasi",
+    timestamp: "2024-11-20T10:30:00",
+    status: "pending",
   },
   {
-    id: '2',
-    type: 'role_request',
-    title: 'Pengajuan Jabatan',
-    description: 'Ahmad Fauzi mengajukan diri sebagai Ketua HIMATIKA',
-    timestamp: '2024-11-20T09:15:00',
-    status: 'pending',
+    id: "2",
+    type: "role_request",
+    title: "Pengajuan Jabatan",
+    description: "Ahmad Fauzi mengajukan diri sebagai Ketua HIMATIKA",
+    timestamp: "2024-11-20T09:15:00",
+    status: "pending",
   },
   {
-    id: '3',
-    type: 'org_approved',
-    title: 'Organisasi Disetujui',
-    description: 'UKM Basket telah disetujui dan aktif',
-    timestamp: '2024-11-19T16:45:00',
-    status: 'approved',
+    id: "3",
+    type: "org_approved",
+    title: "Organisasi Disetujui",
+    description: "UKM Basket telah disetujui dan aktif",
+    timestamp: "2024-11-19T16:45:00",
+    status: "approved",
   },
   {
-    id: '4',
-    type: 'event_created',
-    title: 'Acara Baru',
-    description: 'Workshop UI/UX Design dibuat oleh HIMATIKA',
-    timestamp: '2024-11-19T14:20:00',
-    status: 'info',
+    id: "4",
+    type: "event_created",
+    title: "Acara Baru",
+    description: "Workshop UI/UX Design dibuat oleh HIMATIKA",
+    timestamp: "2024-11-19T14:20:00",
+    status: "info",
   },
 ]
 
 export default async function AdminDashboardPage() {
-  const user = await currentUser()
-  
-  if (!user) {
-    redirect('/sign-in')
-  }
+  const useDummyData = process.env.USE_DUMMY_DATA === "true"
 
-  // TODO: Add role check for superadmin
+  if (!useDummyData) {
+    const supabase = await createServerClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      redirect("/auth/login")
+    }
+
+    // Check if user is superadmin
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+
+    if (profile?.role !== "superadmin") {
+      redirect("/dashboard")
+    }
+  }
 
   return (
     <div className="min-h-screen bg-muted/30">
@@ -120,9 +132,7 @@ export default async function AdminDashboardPage() {
                 <AlertCircle className="w-6 h-6 text-chart-5" />
               </div>
             </div>
-            <div className="text-2xl font-bold mb-1">
-              {stats.pendingOrganizations + stats.pendingRoleRequests}
-            </div>
+            <div className="text-2xl font-bold mb-1">{stats.pendingOrganizations + stats.pendingRoleRequests}</div>
             <div className="text-sm text-muted-foreground">Pending Requests</div>
           </Card>
 
@@ -144,20 +154,24 @@ export default async function AdminDashboardPage() {
             <div className="space-y-4">
               {recentActivities.map((activity) => (
                 <div key={activity.id} className="flex items-start gap-4 p-4 bg-muted/50 rounded-lg">
-                  <div className={`w-2 h-2 rounded-full mt-2 ${
-                    activity.status === 'pending' ? 'bg-yellow-500' :
-                    activity.status === 'approved' ? 'bg-green-500' :
-                    'bg-blue-500'
-                  }`} />
+                  <div
+                    className={`w-2 h-2 rounded-full mt-2 ${
+                      activity.status === "pending"
+                        ? "bg-yellow-500"
+                        : activity.status === "approved"
+                          ? "bg-green-500"
+                          : "bg-blue-500"
+                    }`}
+                  />
                   <div className="flex-1">
                     <div className="flex items-start justify-between mb-1">
                       <h3 className="font-semibold">{activity.title}</h3>
                       <span className="text-xs text-muted-foreground">
-                        {new Date(activity.timestamp).toLocaleString('id-ID', {
-                          day: 'numeric',
-                          month: 'short',
-                          hour: '2-digit',
-                          minute: '2-digit'
+                        {new Date(activity.timestamp).toLocaleString("id-ID", {
+                          day: "numeric",
+                          month: "short",
+                          hour: "2-digit",
+                          minute: "2-digit",
                         })}
                       </span>
                     </div>
@@ -191,19 +205,13 @@ export default async function AdminDashboardPage() {
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">Kelola jabatan</p>
               </a>
-              <a
-                href="/admin/users"
-                className="block p-4 bg-muted/50 rounded-lg hover:bg-muted transition-colors"
-              >
+              <a href="/admin/users" className="block p-4 bg-muted/50 rounded-lg hover:bg-muted transition-colors">
                 <div className="flex items-center justify-between">
                   <span className="font-medium">Kelola Pengguna</span>
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">Edit role & akses</p>
               </a>
-              <a
-                href="/admin/settings"
-                className="block p-4 bg-muted/50 rounded-lg hover:bg-muted transition-colors"
-              >
+              <a href="/admin/settings" className="block p-4 bg-muted/50 rounded-lg hover:bg-muted transition-colors">
                 <div className="flex items-center justify-between">
                   <span className="font-medium">Pengaturan Sistem</span>
                 </div>

@@ -1,43 +1,50 @@
-import { currentUser } from '@clerk/nextjs/server'
-import { redirect } from 'next/navigation'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Check, X, Eye } from 'lucide-react'
+import { createServerClient } from "@/lib/supabase/server"
+import { redirect } from "next/navigation"
+import { Card } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Check, X, Eye } from "lucide-react"
 
 // Mock pending organizations
 const pendingOrganizations = [
   {
-    id: '1',
-    name: 'UKM Fotografi Kampus',
-    category: 'Seni & Budaya',
-    submittedBy: 'Dewi Lestari',
-    submittedDate: '2024-11-20',
-    description: 'Komunitas mahasiswa yang fokus pada pengembangan skill fotografi dan videografi',
-    vision: 'Menjadi wadah pengembangan fotografi terbaik di kampus',
-    mission: 'Mengembangkan kemampuan fotografi mahasiswa melalui workshop dan kompetisi',
-    contact: '081234567890',
-    email: 'fotografi@university.ac.id',
+    id: "1",
+    name: "UKM Fotografi Kampus",
+    category: "Seni & Budaya",
+    submittedBy: "Dewi Lestari",
+    submittedDate: "2024-11-20",
+    description: "Komunitas mahasiswa yang fokus pada pengembangan skill fotografi dan videografi",
+    vision: "Menjadi wadah pengembangan fotografi terbaik di kampus",
+    mission: "Mengembangkan kemampuan fotografi mahasiswa melalui workshop dan kompetisi",
+    contact: "081234567890",
+    email: "fotografi@university.ac.id",
   },
   {
-    id: '2',
-    name: 'Komunitas Pemrograman Kompetitif',
-    category: 'Teknologi',
-    submittedBy: 'Ahmad Fauzi',
-    submittedDate: '2024-11-19',
-    description: 'Wadah bagi mahasiswa yang ingin mengasah skill competitive programming',
-    vision: 'Mencetak programmer kompetitif berkelas internasional',
-    mission: 'Memberikan pelatihan dan pendampingan dalam competitive programming',
-    contact: '081234567891',
-    email: 'cp@university.ac.id',
+    id: "2",
+    name: "Komunitas Pemrograman Kompetitif",
+    category: "Teknologi",
+    submittedBy: "Ahmad Fauzi",
+    submittedDate: "2024-11-19",
+    description: "Wadah bagi mahasiswa yang ingin mengasah skill competitive programming",
+    vision: "Mencetak programmer kompetitif berkelas internasional",
+    mission: "Memberikan pelatihan dan pendampingan dalam competitive programming",
+    contact: "081234567891",
+    email: "cp@university.ac.id",
   },
 ]
 
 export default async function PendingOrganizationsPage() {
-  const user = await currentUser()
-  
-  if (!user) {
-    redirect('/sign-in')
+  const useDummyData = process.env.USE_DUMMY_DATA === "true"
+
+  if (!useDummyData) {
+    const supabase = await createServerClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      redirect("/auth/login")
+    }
   }
 
   return (
@@ -45,9 +52,7 @@ export default async function PendingOrganizationsPage() {
       <div className="container mx-auto px-4 lg:px-8 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Pengajuan Organisasi</h1>
-          <p className="text-muted-foreground">
-            Review dan setujui pengajuan organisasi baru
-          </p>
+          <p className="text-muted-foreground">Review dan setujui pengajuan organisasi baru</p>
         </div>
 
         <div className="space-y-6">
@@ -60,10 +65,11 @@ export default async function PendingOrganizationsPage() {
                     <Badge>{org.category}</Badge>
                   </div>
                   <div className="text-sm text-muted-foreground">
-                    Diajukan oleh {org.submittedBy} • {new Date(org.submittedDate).toLocaleDateString('id-ID', {
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric'
+                    Diajukan oleh {org.submittedBy} •{" "}
+                    {new Date(org.submittedDate).toLocaleDateString("id-ID", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
                     })}
                   </div>
                 </div>
