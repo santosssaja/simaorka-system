@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Instagram, Mail, Phone } from 'lucide-react'
+import { Instagram, Mail, Phone } from "lucide-react"
 
 export function Footer() {
   return (
@@ -14,7 +14,8 @@ export function Footer() {
               <span className="font-bold text-xl">SIMAORKA</span>
             </div>
             <p className="text-muted-foreground leading-relaxed mb-4">
-              Sistem Manajemen Organisasi Kampus - Platform terpadu untuk mengelola organisasi kemahasiswaan dengan mudah dan efisien.
+              Sistem Manajemen Organisasi Kampus - Platform terpadu untuk mengelola organisasi kemahasiswaan dengan
+              mudah dan efisien.
             </p>
             <div className="flex gap-4">
               <a
@@ -49,7 +50,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="#tentang" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link href="/team" className="text-muted-foreground hover:text-foreground transition-colors">
                   Tentang Kami
                 </Link>
               </li>
@@ -90,12 +91,8 @@ export function Footer() {
 
         <div className="border-t border-border pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-sm text-muted-foreground">
-              © 2025 SIMAORKA. All rights reserved.
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Dibuat dengan ❤️ untuk mahasiswa Indonesia
-            </p>
+            <p className="text-sm text-muted-foreground">© 2025 SIMAORKA. All rights reserved.</p>
+            <p className="text-sm text-muted-foreground">Dibuat dengan ❤️ untuk mahasiswa Indonesia</p>
           </div>
         </div>
       </div>
