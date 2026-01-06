@@ -1,4 +1,4 @@
-import { currentUser } from '@clerk/nextjs/server'
+import { createServerClient } from "@/lib/supabase/server"
 import { redirect, notFound } from 'next/navigation'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -41,15 +41,18 @@ export default async function OrganizationDetailPage({
 }: {
   params: Promise<{ id: string }>
 }) {
-  const user = await currentUser()
+  const supabase = await createServerClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   const { id } = await params
-  
+
   if (!user) {
-    redirect('/sign-in')
+    redirect('/auth/login')
   }
 
   const organization = organizationData[id as keyof typeof organizationData]
-  
+
   if (!organization) {
     notFound()
   }
@@ -60,8 +63,8 @@ export default async function OrganizationDetailPage({
         {/* Hero Section */}
         <Card className="overflow-hidden mb-8">
           <div className="h-48 bg-gradient-to-r from-primary/20 to-accent/20 relative">
-            <img 
-              src={organization.image || "/placeholder.svg"} 
+            <img
+              src={organization.image || "/placeholder.svg"}
               alt={organization.name}
               className="w-full h-full object-cover opacity-80"
             />
