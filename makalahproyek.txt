@@ -1,0 +1,31 @@
+Berdasarkan struktur proyek saat ini yang sudah mencakup Auth, Organizations, News, Events, Announcements, dan Notifications, berikut adalah beberapa ide pengembangan fitur yang sangat relevan untuk sistem manajemen organisasi kampus (Simaorka):
+
+1. Modul Keuangan (Treasury/Finance) 💰
+Organisasi kampus selalu berurusan dengan uang kas dan anggaran kegiatan.
+
+Fitur: Pencatatan pemasukan (uang kas anggota) dan pengeluaran.
+Pengembangan: Transparansi anggaran untuk setiap event, fitur tagihan otomatis ke anggota, dan laporan keuangan sederhana.
+2. Manajemen Proposal & LPJ (Document Workflow) 📄
+Salah satu "pain point" terbesar organisasi adalah birokrasi persetujuan kegiatan.
+
+Fitur: Pengajuan proposal kegiatan secara digital, tracking status persetujuan (Menunggu, Disetujui BEM, Disetujui Kemahasiswaan), dan upload Laporan Pertanggungjawaban (LPJ) pasca-acara.
+Pengembangan: Generate template surat/proposal otomatis.
+3. Absensi & Sertifikat Otomatis (Event Management++) 🎫
+Meningkatkan fitur Events yang sudah ada.
+
+Fitur: Absensi berbasis QR Code saat hari-H acara.
+Pengembangan: Setelah event selesai, peserta otomatis mendapatkan E-Sertifikat yang di-generate sistem berdasarkan data kehadiran.
+4. Rekrutmen Anggota (Open Recruitment) 🤝
+Fitur: Formulir pendaftaran anggota baru (Oprec) yang terintegrasi.
+Pengembangan: Dashboard seleksi untuk panitia (filter berkas, jadwal wawancara, penilaian), hingga pengumuman kelulusan di portal.
+5. Inventaris Barang (Asset Management) 📦
+Organisasi sering memiliki aset (proyektor, tenda, sound system) yang perlu dilacak.
+
+Fitur: Daftar barang milik organisasi, log peminjaman (siapa yang pinjam, kapan kembali), dan status kondisi barang.
+6. E-Voting (Pemira) 🗳️
+Fitur: Sistem pemungutan suara digital untuk pemilihan ketua organisasi atau keputusan strategis.
+Pengembangan: Jaminan keamanan suara (satu mahasiswa satu suara) dan hasil real-time.
+Rekomendasi Langkah Selanjutnya
+Jika melihat urgensi di lapangan, saya menyarankan untuk mulai dengan Modul Keuangan (karena krusial untuk transparansi) atau Manajemen Proposal (untuk efisiensi birokrasi).
+
+Apakah kamu tertarik untuk membuat Implementation Plan untuk salah satu fitur di atas?

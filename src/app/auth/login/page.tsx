@@ -3,10 +3,10 @@
 import type React from "react"
 
 import { createClient } from "@/lib/supabase/client"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Button } from "@/components/shared/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/shared/ui/card"
+import { Input } from "@/components/shared/ui/input"
+import { Label } from "@/components/shared/ui/label"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
@@ -27,11 +27,18 @@ export default function LoginPage() {
     setError(null)
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      })
-      if (error) throw error
+      const backendType = process.env.NEXT_PUBLIC_BACKEND_TYPE || "serverless-dummy"
+      if (backendType === "serverless") {
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        })
+        if (error) throw error
+      } else {
+        // Use server action for dummy/other backends
+        const { signInAction } = await import("@/app/actions")
+        await signInAction()
+      }
 
       const loginCard = document.querySelector(".login-card")
       if (loginCard) {

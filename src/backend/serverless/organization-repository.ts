@@ -1,0 +1,31 @@
+import { createServerClient } from "@/lib/supabase/server"
+import { Organization } from "../interfaces/types"
+import { OrganizationRepository } from "../interfaces/repositories"
+
+export class SupabaseOrganizationRepository implements OrganizationRepository {
+    async getById(id: string): Promise<Organization | null> {
+        const supabase = await createServerClient()
+        const { data, error } = await supabase
+            .from("organizations")
+            .select("*")
+            .eq("id", id)
+            .single()
+
+        if (error) return null
+        return data as Organization
+    }
+
+    async list(): Promise<Organization[]> {
+        const supabase = await createServerClient()
+        const { data, error } = await supabase.from("organizations").select("*")
+        if (error) return []
+        return data as Organization[]
+    }
+
+    async create(org: Omit<Organization, "id">): Promise<Organization> {
+        const supabase = await createServerClient()
+        const { data, error } = await supabase.from("organizations").insert(org).select().single()
+        if (error) throw error
+        return data as Organization
+    }
+}

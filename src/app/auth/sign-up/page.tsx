@@ -3,10 +3,10 @@
 import type React from "react"
 
 import { createClient } from "@/lib/supabase/client"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Button } from "@/components/shared/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/shared/ui/card"
+import { Input } from "@/components/shared/ui/input"
+import { Label } from "@/components/shared/ui/label"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
@@ -35,18 +35,27 @@ export default function SignUpPage() {
     }
 
     try {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || `${window.location.origin}/dashboard`,
-          data: {
-            full_name: fullName,
+      const backendType = process.env.NEXT_PUBLIC_BACKEND_TYPE || "serverless-dummy"
+
+      if (backendType === "serverless") {
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || `${window.location.origin}/dashboard`,
+            data: {
+              full_name: fullName,
+            },
           },
-        },
-      })
-      if (error) throw error
-      router.push("/auth/verify-email")
+        })
+        if (error) throw error
+        router.push("/auth/verify-email")
+      } else {
+        // Dummy Auth
+        const { signUpAction } = await import("@/app/actions")
+        await signUpAction()
+        router.push("/dashboard")
+      }
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred")
     } finally {

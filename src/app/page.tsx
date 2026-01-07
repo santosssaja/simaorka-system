@@ -1,17 +1,23 @@
-import { Navbar } from "@/components/navbar"
-import { HeroSection } from "@/components/hero-section"
-import { FeaturesSection } from "@/components/features-section"
-import { AboutSection } from "@/components/about-section"
-import { CalendarPreview } from "@/components/calendar-preview"
-import { TestimonialsSection } from "@/components/testimonials-section"
-import { PartnersSection } from "@/components/partners-section"
-import { FAQSection } from "@/components/faq-section"
-import { Footer } from "@/components/footer"
+import { Navbar } from "@/components/landing/navbar"
+import { HeroSection } from "@/components/landing/hero-section"
+import { FeaturesSection } from "@/components/landing/features-section"
+import { AboutSection } from "@/components/landing/about-section"
+import { CalendarPreview } from "@/components/dashboard/calendar-preview"
+import { TestimonialsSection } from "@/components/landing/testimonials-section"
+import { PartnersSection } from "@/components/landing/partners-section"
+import { FAQSection } from "@/components/landing/faq-section"
+import { Footer } from "@/components/landing/footer"
+import { Backend } from "@/backend"
 
-export default function HomePage() {
+export const dynamic = "force-dynamic"
+
+export default async function HomePage() {
+  const user = await Backend.auth.getUser()
+  const notifications = await Backend.notifications.list()
+
   return (
     <div className="min-h-screen">
-      <Navbar />
+      <Navbar user={user} notifications={notifications} />
       <main>
         <HeroSection />
         <FeaturesSection />

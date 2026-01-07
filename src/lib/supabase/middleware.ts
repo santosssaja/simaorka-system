@@ -41,7 +41,20 @@ export async function updateSession(request: NextRequest) {
   ]
   const isProtectedPath = protectedPaths.some((path) => request.nextUrl.pathname.startsWith(path))
 
-  if (isProtectedPath && !user && !request.nextUrl.pathname.startsWith("/auth")) {
+  // Auth Check Logic
+  const backendType = process.env.NEXT_PUBLIC_BACKEND_TYPE || "serverless-dummy"
+  let paramsAuthenticated = false
+
+  if (backendType === "serverless") {
+    // Supabase Auth
+    paramsAuthenticated = !!user
+  } else {
+    // Dummy Auth
+    const dummySession = request.cookies.get("dummy_session")
+    paramsAuthenticated = !!dummySession
+  }
+
+  if (isProtectedPath && !paramsAuthenticated && !request.nextUrl.pathname.startsWith("/auth")) {
     const url = request.nextUrl.clone()
     url.pathname = "/auth/login"
     return NextResponse.redirect(url)

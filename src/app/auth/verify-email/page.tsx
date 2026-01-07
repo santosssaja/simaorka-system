@@ -1,5 +1,5 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/shared/ui/card"
+import { Button } from "@/components/shared/ui/button"
 import Link from "next/link"
 import { Mail } from "lucide-react"
 
