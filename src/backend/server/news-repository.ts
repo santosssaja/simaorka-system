@@ -1,10 +1,10 @@
-import { NewsArticle } from "../interfaces/types"
+import { NewsPost } from "../interfaces/types"
 import { NewsRepository } from "../interfaces/repositories"
 
 const API_URL = process.env.API_URL || "http://localhost:8000"
 
 export class ServerNewsRepository implements NewsRepository {
-    async getById(id: string): Promise<NewsArticle | null> {
+    async getById(id: string): Promise<NewsPost | null> {
         try {
             const res = await fetch(`${API_URL}/news/${id}`)
             if (!res.ok) return null
@@ -14,7 +14,7 @@ export class ServerNewsRepository implements NewsRepository {
         }
     }
 
-    async getBySlug(slug: string): Promise<NewsArticle | null> {
+    async getBySlug(slug: string): Promise<NewsPost | null> {
         try {
             const res = await fetch(`${API_URL}/news/slug/${slug}`)
             if (!res.ok) return null
@@ -24,9 +24,10 @@ export class ServerNewsRepository implements NewsRepository {
         }
     }
 
-    async list(): Promise<NewsArticle[]> {
+    async list(orgId?: string): Promise<NewsPost[]> {
         try {
-            const res = await fetch(`${API_URL}/news`)
+            const url = orgId ? `${API_URL}/news?organization_id=${orgId}` : `${API_URL}/news`
+            const res = await fetch(url)
             if (!res.ok) return []
             return await res.json()
         } catch {
@@ -34,7 +35,7 @@ export class ServerNewsRepository implements NewsRepository {
         }
     }
 
-    async create(article: Omit<NewsArticle, "id">): Promise<NewsArticle> {
+    async create(article: Omit<NewsPost, "id" | "created_at">): Promise<NewsPost> {
         const res = await fetch(`${API_URL}/news`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -44,3 +45,4 @@ export class ServerNewsRepository implements NewsRepository {
         return await res.json()
     }
 }
+

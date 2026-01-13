@@ -14,9 +14,10 @@ export class ServerEventRepository implements EventRepository {
         }
     }
 
-    async list(): Promise<Event[]> {
+    async list(orgId?: string): Promise<Event[]> {
         try {
-            const res = await fetch(`${API_URL}/events`)
+            const url = orgId ? `${API_URL}/events?organization_id=${orgId}` : `${API_URL}/events`
+            const res = await fetch(url)
             if (!res.ok) return []
             return await res.json()
         } catch {

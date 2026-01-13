@@ -6,6 +6,7 @@ import { User, Notification } from "@/backend/interfaces/types"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/shared/ui/sheet"
 import { Button } from "@/components/shared/ui/button"
 import { Menu } from "lucide-react"
+import { DynamicBreadcrumb } from "../shared/dynamic-breadcrumb"
 
 export function AppLayout({
   children,
@@ -60,11 +61,17 @@ export function AppLayout({
       </div>
 
       {/* Main Content */}
+
+      {/* ... */}
+
       <main
         className={`flex-1 transition-all duration-300 w-full ${isExpanded ? "lg:ml-64" : "lg:ml-20"
           }`}
       >
-        <div className="p-4 lg:p-8">{children}</div>
+        <div className="p-4 lg:p-8">
+          <DynamicBreadcrumb />
+          {children}
+        </div>
       </main>
     </div>
   )

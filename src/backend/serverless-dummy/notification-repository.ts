@@ -4,15 +4,17 @@ import { NotificationRepository } from "../interfaces/repositories"
 const notificationsData: Notification[] = [
     {
         id: "1",
+        user_id: "user-1",
         title: "Pengajuan Jabatan Baru",
         message: "Siti mengajukan diri sebagai Sekretaris",
-        type: "role_request",
+        type: "org_application",
         link: "/admin/role-requests",
         is_read: false,
         created_at: new Date("2024-02-10").toISOString(),
     },
     {
         id: "2",
+        user_id: "user-1",
         title: "Reminder: Acara Besok",
         message: "Workshop Arduino Dasar",
         type: "event",
@@ -22,6 +24,7 @@ const notificationsData: Notification[] = [
     },
     {
         id: "3",
+        user_id: "user-1",
         title: "Pengumuman Baru",
         message: "Rapat koordinasi BEM",
         type: "announcement",

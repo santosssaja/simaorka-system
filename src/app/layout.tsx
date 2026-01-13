@@ -3,6 +3,8 @@ import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
+import { TopNav } from "@/components/shared/top-nav"
+import { AuthProvider } from "@/components/shared/auth-provider"
 
 const _geist = Geist({ subsets: ["latin"] })
 const _geistMono = Geist_Mono({ subsets: ["latin"] })
@@ -38,8 +40,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`font-sans antialiased`}>
-        {children}
+      <body className={`font-sans antialiased min-h-screen bg-background flex flex-col`}>
+        <AuthProvider>
+          <TopNav />
+          <main className="flex-1">
+            {children}
+          </main>
+        </AuthProvider>
         <Analytics />
       </body>
     </html>

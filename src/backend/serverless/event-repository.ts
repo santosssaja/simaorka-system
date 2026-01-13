@@ -10,9 +10,15 @@ export class SupabaseEventRepository implements EventRepository {
         return data as Event
     }
 
-    async list(): Promise<Event[]> {
+    async list(orgId?: string): Promise<Event[]> {
         const supabase = await createServerClient()
-        const { data, error } = await supabase.from("events").select("*").order("date", { ascending: true })
+        let query = supabase.from("events").select("*").order("start_at", { ascending: true })
+
+        if (orgId) {
+            query = query.eq("organization_id", orgId)
+        }
+
+        const { data, error } = await query
         if (error) return []
         return data as Event[]
     }

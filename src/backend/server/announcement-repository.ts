@@ -5,10 +5,10 @@ export class ServerAnnouncementRepository implements AnnouncementRepository {
     async getById(id: string): Promise<Announcement | null> {
         return null
     }
-    async list(): Promise<Announcement[]> {
+    async list(orgId?: string): Promise<Announcement[]> {
         return []
     }
-    async create(announcement: Omit<Announcement, "id">): Promise<Announcement> {
+    async create(announcement: Omit<Announcement, "id" | "created_at">): Promise<Announcement> {
         throw new Error("Not implemented")
     }
 }

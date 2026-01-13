@@ -73,9 +73,9 @@ export default async function EventsPage() {
                 <div className="flex justify-between items-start mb-4">
                   <div>
                     <h3 className="text-xl font-semibold mb-1">{event.title}</h3>
-                    <p className="text-sm text-muted-foreground">{event.organization}</p>
+                    <p className="text-sm text-muted-foreground">Organization</p>
                   </div>
-                  <Badge>{event.type}</Badge>
+                  <Badge>{event.status}</Badge>
                 </div>
 
                 <p className="text-muted-foreground text-sm mb-4">{event.description}</p>
@@ -84,7 +84,7 @@ export default async function EventsPage() {
                   <div className="flex items-center gap-2 text-sm">
                     <Calendar className="h-4 w-4 text-muted-foreground" />
                     <span>
-                      {new Date(event.date).toLocaleDateString("id-ID", {
+                      {new Date(event.start_at).toLocaleDateString("id-ID", {
                         day: "numeric",
                         month: "long",
                         year: "numeric",
@@ -93,7 +93,10 @@ export default async function EventsPage() {
                   </div>
                   <div className="flex items-center gap-2 text-sm">
                     <Clock className="h-4 w-4 text-muted-foreground" />
-                    <span>{event.time}</span>
+                    <span>
+                      {new Date(event.start_at).toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit' })} -
+                      {new Date(event.end_at).toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit' })}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
                     <MapPin className="h-4 w-4 text-muted-foreground" />
@@ -102,7 +105,7 @@ export default async function EventsPage() {
                   <div className="flex items-center gap-2 text-sm">
                     <Users className="h-4 w-4 text-muted-foreground" />
                     <span>
-                      {event.participants}/{event.maxParticipants} peserta
+                      {event.attendees_count || 0}/{event.max_attendees || "-"} peserta
                     </span>
                   </div>
                 </div>

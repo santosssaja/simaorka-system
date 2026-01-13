@@ -18,6 +18,7 @@ export class DummyAuthRepository implements AuthRepository {
             full_name: "Demo User",
             role: "superadmin", // Changed to superadmin to allow testing admin pages
             avatar_url: "/abstract-geometric-shapes.png",
+            is_active: true,
         }
     }
 

@@ -1,45 +1,40 @@
 import { Event } from "../interfaces/types"
 import { EventRepository } from "../interfaces/repositories"
+import { v4 as uuidv4 } from "uuid"
 
 const eventsData: Event[] = [
     {
         id: "1",
-        title: "Workshop Arduino Dasar",
-        description: "Belajar dasar-dasar Arduino untuk pemula",
-        location: "Lab Robotika",
-        date: new Date("2024-02-15T10:00:00").toISOString(),
-        time: "10:00 - 15:00",
-        organization: "Robotika UGM",
-        participants: 45,
-        maxParticipants: 50,
-        type: "Workshop",
-    },
-    {
-        id: "2",
-        title: "Rapat Koordinasi BEM",
-        description: "Rapat rutin koordinasi pengurus BEM",
-        location: "Ruang Rapat FT",
-        date: new Date("2024-02-20T14:00:00").toISOString(),
-        time: "14:00 - 16:00",
-        organization: "BEM Fakultas Teknik",
-        participants: 25,
-        maxParticipants: 30,
-        type: "Rapat",
-    },
+        organization_id: "1",
+        title: "Robotics Workshop",
+        description: "Learn basic robotics.",
+        start_at: new Date().toISOString(),
+        end_at: new Date(new Date().setHours(new Date().getHours() + 2)).toISOString(),
+        location: "Hall A",
+        is_public: true,
+        max_attendees: 50,
+        attendees_count: 10,
+        my_attendance: 'interested'
+    }
 ]
 
 export class DummyEventRepository implements EventRepository {
     async getById(id: string): Promise<Event | null> {
-        return eventsData.find((e) => e.id === id) || null
+        return eventsData.find(e => e.id === id) || null
     }
 
-    async list(): Promise<Event[]> {
+    async list(orgId?: string): Promise<Event[]> {
+        if (orgId) {
+            return eventsData.filter(e => e.organization_id === orgId)
+        }
         return eventsData
     }
 
     async create(event: Omit<Event, "id">): Promise<Event> {
-        const newId = (eventsData.length + 1).toString()
-        const newEvent = { ...event, id: newId }
+        const newEvent: Event = {
+            id: uuidv4(),
+            ...event
+        }
         eventsData.push(newEvent)
         return newEvent
     }

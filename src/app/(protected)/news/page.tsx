@@ -55,50 +55,39 @@ export default async function NewsPage() {
             <div className="grid lg:grid-cols-2 gap-6">
               <div className="aspect-video lg:aspect-auto overflow-hidden">
                 <img
-                  src={featuredArticle.image || "/placeholder.svg"}
+                  src={featuredArticle.cover_image_url || "/placeholder.svg"}
                   alt={featuredArticle.title}
                   className="w-full h-full object-cover"
                 />
               </div>
               <div className="p-6 lg:py-8">
-                <Badge className="mb-3">{featuredArticle.category}</Badge>
+                <Badge className="mb-3">{featuredArticle.status}</Badge>
                 <h2 className="text-3xl font-bold mb-4 text-balance">
                   <Link href={`/news/${featuredArticle.slug}`} className="hover:text-primary transition-colors">
                     {featuredArticle.title}
                   </Link>
                 </h2>
-                <p className="text-muted-foreground mb-6 text-pretty leading-relaxed">{featuredArticle.excerpt}</p>
+                <p className="text-muted-foreground mb-6 text-pretty leading-relaxed">{featuredArticle.summary}</p>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <Avatar className="h-10 w-10">
-                      <AvatarImage src="/placeholder.svg" alt={featuredArticle.author} />
+                      <AvatarImage src="/placeholder.svg" />
                       <AvatarFallback>
-                        {featuredArticle.author
+                        {(featuredArticle.author_name || "A")
                           .split(" ")
                           .map((n) => n[0])
                           .join("")}
                       </AvatarFallback>
                     </Avatar>
                     <div>
-                      <div className="text-sm font-medium">{featuredArticle.author}</div>
+                      <div className="text-sm font-medium">{featuredArticle.author_name || "Admin"}</div>
                       <div className="text-xs text-muted-foreground">
-                        {featuredArticle.organization} •{" "}
-                        {new Date(featuredArticle.date).toLocaleDateString("id-ID", {
+                        {new Date(featuredArticle.published_at || featuredArticle.created_at).toLocaleDateString("id-ID", {
                           day: "numeric",
                           month: "long",
                           year: "numeric",
                         })}
                       </div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                    <div className="flex items-center gap-1">
-                      <Eye className="h-4 w-4" />
-                      <span>{featuredArticle.views}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <MessageSquare className="h-4 w-4" />
-                      <span>{featuredArticle.comments}</span>
                     </div>
                   </div>
                 </div>
@@ -115,45 +104,34 @@ export default async function NewsPage() {
               <Card key={article.id} className="overflow-hidden hover:shadow-lg transition-shadow">
                 <div className="aspect-video overflow-hidden">
                   <img
-                    src={article.image || "/placeholder.svg"}
+                    src={article.cover_image_url || "/placeholder.svg"}
                     alt={article.title}
                     className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                   />
                 </div>
                 <div className="p-6">
                   <Badge variant="secondary" className="mb-3">
-                    {article.category}
+                    {article.status}
                   </Badge>
                   <h3 className="text-xl font-semibold mb-2 line-clamp-2">
                     <Link href={`/news/${article.slug}`} className="hover:text-primary transition-colors">
                       {article.title}
                     </Link>
                   </h3>
-                  <p className="text-muted-foreground text-sm mb-4 line-clamp-3">{article.excerpt}</p>
+                  <p className="text-muted-foreground text-sm mb-4 line-clamp-3">{article.summary}</p>
                   <div className="flex items-center justify-between pt-4 border-t">
                     <div className="flex items-center gap-2">
                       <Avatar className="h-8 w-8">
-                        <AvatarImage src="/placeholder.svg" alt={article.author} />
+                        <AvatarImage src="/placeholder.svg" />
                         <AvatarFallback>
-                          {article.author
+                          {(article.author_name || "A")
                             .split(" ")
                             .map((n) => n[0])
                             .join("")}
                         </AvatarFallback>
                       </Avatar>
                       <div className="text-xs">
-                        <div className="font-medium">{article.author}</div>
-                        <div className="text-muted-foreground">{article.organization}</div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                      <div className="flex items-center gap-1">
-                        <Eye className="h-3 w-3" />
-                        <span>{article.views}</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <MessageSquare className="h-3 w-3" />
-                        <span>{article.comments}</span>
+                        <div className="font-medium">{article.author_name || "Admin"}</div>
                       </div>
                     </div>
                   </div>

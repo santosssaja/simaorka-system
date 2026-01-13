@@ -22,7 +22,30 @@ export class SupabaseOrganizationRepository implements OrganizationRepository {
         return data as Organization[]
     }
 
-    async create(org: Omit<Organization, "id">): Promise<Organization> {
+    async getBySlug(slug: string): Promise<Organization | null> {
+        const supabase = await createServerClient()
+        const { data, error } = await supabase
+            .from("organizations")
+            .select("*")
+            .eq("slug", slug)
+            .single()
+
+        if (error) return null
+        return data as Organization
+    }
+
+    async getMembers(orgId: string): Promise<any[]> {
+        const supabase = await createServerClient()
+        const { data, error } = await supabase
+            .from("organization_members")
+            .select("*, user:users(*)")
+            .eq("organization_id", orgId)
+
+        if (error) return []
+        return data || []
+    }
+
+    async create(org: Omit<Organization, "id" | "created_at" | "slug">): Promise<Organization> {
         const supabase = await createServerClient()
         const { data, error } = await supabase.from("organizations").insert(org).select().single()
         if (error) throw error

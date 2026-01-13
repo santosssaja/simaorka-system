@@ -43,7 +43,7 @@ export function EventCalendar({ events }: EventCalendarProps) {
 
   const getEventsForDate = (day: number) => {
     const dateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-    return events.filter(event => event.date === dateStr)
+    return events.filter(event => event.start_at.startsWith(dateStr))
   }
 
   return (

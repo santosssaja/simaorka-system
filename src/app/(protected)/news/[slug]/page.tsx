@@ -40,7 +40,7 @@ export default async function NewsDetailPage({
             {/* Article Header */}
             <div className="aspect-[21/9] overflow-hidden">
               <img
-                src={article.image || "/placeholder.svg"}
+                src={article.cover_image_url || "/placeholder.svg"}
                 alt={article.title}
                 className="w-full h-full object-cover"
               />
@@ -49,17 +49,18 @@ export default async function NewsDetailPage({
             <div className="p-8 lg:p-12">
               {/* Meta Info */}
               <div className="flex items-center gap-4 mb-6 flex-wrap">
-                <Badge>{article.category}</Badge>
+                <Badge>{article.status}</Badge>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Calendar className="h-4 w-4" />
                   <span>
-                    {new Date(article.date).toLocaleDateString("id-ID", {
+                    {new Date(article.published_at || article.created_at).toLocaleDateString("id-ID", {
                       day: "numeric",
                       month: "long",
                       year: "numeric",
                     })}
                   </span>
                 </div>
+                {/* 
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Eye className="h-4 w-4" />
                   <span>{article.views} views</span>
@@ -68,6 +69,7 @@ export default async function NewsDetailPage({
                   <MessageSquare className="h-4 w-4" />
                   <span>{article.comments} komentar</span>
                 </div>
+                */}
               </div>
 
               {/* Title */}
@@ -77,18 +79,18 @@ export default async function NewsDetailPage({
               <div className="flex items-center justify-between mb-8 pb-8 border-b">
                 <div className="flex items-center gap-4">
                   <Avatar className="h-12 w-12">
-                    <AvatarImage src={article.authorAvatar || "/placeholder.svg"} alt={article.author} />
+                    <AvatarImage src={"/placeholder.svg"} />
                     <AvatarFallback>
-                      {article.author
+                      {(article.author_name || "A")
                         .split(" ")
                         .map((n) => n[0])
                         .join("")}
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <div className="font-semibold">{article.author}</div>
+                    <div className="font-semibold">{article.author_name || "Admin"}</div>
                     <div className="text-sm text-muted-foreground">
-                      {article.authorRole} • {article.organization}
+                      Publisher • Organization
                     </div>
                   </div>
                 </div>
@@ -114,23 +116,13 @@ export default async function NewsDetailPage({
                 )}
               </div>
 
-              {/* Tags */}
-              {article.tags && article.tags.length > 0 && (
-                <div className="flex items-center gap-2 flex-wrap mb-8">
-                  <span className="text-sm font-medium">Tags:</span>
-                  {article.tags.map((tag) => (
-                    <Badge key={tag} variant="secondary">
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
-              )}
+              {/* Tags - Removed as not in interface */}
 
               <Separator className="my-8" />
 
               {/* Comments Section */}
               <div>
-                <h2 className="text-2xl font-semibold mb-6">Komentar ({article.comments})</h2>
+                <h2 className="text-2xl font-semibold mb-6">Komentar</h2>
                 <div className="space-y-6">
                   <Card className="p-6">
                     <p className="text-muted-foreground text-center py-8">Sistem komentar akan segera tersedia</p>

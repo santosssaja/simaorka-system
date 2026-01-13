@@ -14,4 +14,10 @@ export const ServerBackend: BackendInterface = {
     events: new ServerEventRepository(),
     announcements: new ServerAnnouncementRepository(),
     notifications: new ServerNotificationRepository(),
+    finance: {} as any,
+    web3: {} as any,
+    periods: {} as any,
+    governance: {} as any,
+    discussions: {} as any,
+    chat: {} as any,
 }

@@ -48,21 +48,21 @@ export default async function OrganizationsPage() {
           {organizations.map((org) => (
             <Card key={org.id} className="overflow-hidden hover:shadow-lg transition-shadow">
               <div className="aspect-video bg-muted overflow-hidden">
-                <img src={org.image || "/placeholder.svg"} alt={org.name} className="w-full h-full object-cover" />
+                <img src={org.logo_url || "/placeholder.svg"} alt={org.name} className="w-full h-full object-cover" />
               </div>
               <div className="p-6">
                 <div className="flex items-start justify-between mb-3">
                   <h3 className="text-xl font-semibold">{org.name}</h3>
-                  <Badge variant="secondary">{org.category}</Badge>
+                  <Badge variant="secondary">{org.status}</Badge>
                 </div>
                 <p className="text-muted-foreground text-sm mb-4 line-clamp-2">{org.description}</p>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Users className="h-4 w-4" />
-                    <span>{org.memberCount} anggota</span>
+                    <span>{org.member_count || 0} anggota</span>
                   </div>
                   <Button size="sm" asChild>
-                    <Link href={`/organizations/${org.id}`}>Lihat Detail</Link>
+                    <Link href={`/org/${org.slug}`}>Lihat Detail</Link>
                   </Button>
                 </div>
               </div>

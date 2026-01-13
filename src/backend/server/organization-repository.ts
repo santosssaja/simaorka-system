@@ -26,7 +26,23 @@ export class ServerOrganizationRepository implements OrganizationRepository {
         }
     }
 
-    async create(org: Omit<Organization, "id">): Promise<Organization> {
+    async getBySlug(slug: string): Promise<Organization | null> {
+        try {
+            // Mock implementation or future endpoint
+            const res = await fetch(`${API_URL}/organizations?slug=${slug}`)
+            if (!res.ok) return null
+            const orgs = await res.json()
+            return orgs[0] || null
+        } catch (error) {
+            return null
+        }
+    }
+
+    async getMembers(orgId: string): Promise<any[]> {
+        return []
+    }
+
+    async create(org: Omit<Organization, "id" | "created_at" | "slug">): Promise<Organization> {
         const res = await fetch(`${API_URL}/organizations`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },

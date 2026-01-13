@@ -24,6 +24,7 @@ export class SupabaseAuthRepository implements AuthRepository {
             full_name: profile?.full_name,
             avatar_url: profile?.avatar_url,
             role: profile?.role,
+            is_active: true, // Default to true for now
         }
     }
 

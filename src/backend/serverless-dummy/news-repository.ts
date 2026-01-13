@@ -1,41 +1,46 @@
-import { NewsArticle } from "../interfaces/types"
+import { NewsPost } from "../interfaces/types"
 import { NewsRepository } from "../interfaces/repositories"
+import { v4 as uuidv4 } from "uuid"
 
-const newsArticles: NewsArticle[] = [
+const newsData: NewsPost[] = [
     {
         id: "1",
-        slug: "robotika-juara-kompetisi",
-        title: "Tim Robotika Juara Kompetisi Nasional",
-        excerpt: "Prestasi gemilang tim robotika di kompetisi nasional",
-        content: "Tim Robotika UGM berhasil meraih juara 1...",
-        image: "/robotics-competition-winner.png",
-        category: "Prestasi",
-        views: 1234,
-        date: new Date("2024-02-01").toISOString(),
-        organization: "Robotika UGM",
-        comments: 0,
-        author: "Admin",
-        authorRole: "Admin",
-    },
+        organization_id: "1",
+        title: "Robotika Wins National Contest",
+        slug: "robotika-wins-national-contest",
+        summary: "Our team won the 1st place in National Robotics Contest 2024.",
+        content: "Detailed content about the victory...",
+        status: "published",
+        published_at: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+        cover_image_url: "/placeholder-news.jpg",
+        author_name: "John Doe"
+    }
 ]
 
 export class DummyNewsRepository implements NewsRepository {
-    async getById(id: string): Promise<NewsArticle | null> {
-        return newsArticles.find((a) => a.id === id) || null
+    async getById(id: string): Promise<NewsPost | null> {
+        return newsData.find(n => n.id === id) || null
     }
 
-    async getBySlug(slug: string): Promise<NewsArticle | null> {
-        return newsArticles.find((a) => a.slug === slug) || null
+    async getBySlug(slug: string): Promise<NewsPost | null> {
+        return newsData.find(n => n.slug === slug) || null
     }
 
-    async list(): Promise<NewsArticle[]> {
-        return newsArticles
+    async list(orgId?: string): Promise<NewsPost[]> {
+        if (orgId) {
+            return newsData.filter(n => n.organization_id === orgId)
+        }
+        return newsData
     }
 
-    async create(article: Omit<NewsArticle, "id">): Promise<NewsArticle> {
-        const newId = (newsArticles.length + 1).toString()
-        const newArticle = { ...article, id: newId }
-        newsArticles.push(newArticle)
-        return newArticle
+    async create(article: Omit<NewsPost, "id" | "created_at">): Promise<NewsPost> {
+        const newPost: NewsPost = {
+            id: uuidv4(),
+            created_at: new Date().toISOString(),
+            ...article
+        }
+        newsData.push(newPost)
+        return newPost
     }
 }

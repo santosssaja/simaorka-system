@@ -1,0 +1,32 @@
+.next/dev/types/validator.ts(179,39): error TS2307: Cannot find module '../../../src/app/(protected)/organizations/[id]/page.js' or its corresponding type declarations.
+.next/types/validator.ts(25,44): error TS2344: Type 'Route' does not satisfy the constraint '"/"'.
+  Type 'LayoutRoutes' is not assignable to type '"/"'.
+    Type '"/announcements"' is not assignable to type '"/"'.
+.next/types/validator.ts(25,75): error TS2344: Type 'Route' does not satisfy the constraint '"/"'.
+  Type 'LayoutRoutes' is not assignable to type '"/"'.
+    Type '"/announcements"' is not assignable to type '"/"'.
+.next/types/validator.ts(53,39): error TS2307: Cannot find module '../../src/app/admin/organizations/pending/page.js' or its corresponding type declarations.
+.next/types/validator.ts(62,39): error TS2307: Cannot find module '../../src/app/admin/page.js' or its corresponding type declarations.
+.next/types/validator.ts(71,39): error TS2307: Cannot find module '../../src/app/admin/role-requests/page.js' or its corresponding type declarations.
+.next/types/validator.ts(80,39): error TS2307: Cannot find module '../../src/app/admin/users/page.js' or its corresponding type declarations.
+.next/types/validator.ts(89,39): error TS2307: Cannot find module '../../src/app/announcements/create/page.js' or its corresponding type declarations.
+.next/types/validator.ts(98,39): error TS2307: Cannot find module '../../src/app/announcements/page.js' or its corresponding type declarations.
+.next/types/validator.ts(134,39): error TS2307: Cannot find module '../../src/app/dashboard/page.js' or its corresponding type declarations.
+.next/types/validator.ts(143,39): error TS2307: Cannot find module '../../src/app/events/create/page.js' or its corresponding type declarations.
+.next/types/validator.ts(152,39): error TS2307: Cannot find module '../../src/app/events/page.js' or its corresponding type declarations.
+.next/types/validator.ts(161,39): error TS2307: Cannot find module '../../src/app/news/[slug]/page.js' or its corresponding type declarations.
+.next/types/validator.ts(170,39): error TS2307: Cannot find module '../../src/app/news/create/page.js' or its corresponding type declarations.
+.next/types/validator.ts(179,39): error TS2307: Cannot find module '../../src/app/news/page.js' or its corresponding type declarations.
+.next/types/validator.ts(188,39): error TS2307: Cannot find module '../../src/app/notifications/page.js' or its corresponding type declarations.
+.next/types/validator.ts(197,39): error TS2307: Cannot find module '../../src/app/notifications/settings/page.js' or its corresponding type declarations.
+.next/types/validator.ts(206,39): error TS2307: Cannot find module '../../src/app/organizations/[id]/page.js' or its corresponding type declarations.
+.next/types/validator.ts(215,39): error TS2307: Cannot find module '../../src/app/organizations/create/page.js' or its corresponding type declarations.
+.next/types/validator.ts(224,39): error TS2307: Cannot find module '../../src/app/organizations/page.js' or its corresponding type declarations.
+.next/types/validator.ts(242,39): error TS2307: Cannot find module '../../src/app/team/page.js' or its corresponding type declarations.
+.next/types/validator.ts(264,39): error TS2307: Cannot find module '../../src/app/admin/layout.js' or its corresponding type declarations.
+.next/types/validator.ts(273,39): error TS2307: Cannot find module '../../src/app/announcements/layout.js' or its corresponding type declarations.
+.next/types/validator.ts(282,39): error TS2307: Cannot find module '../../src/app/dashboard/layout.js' or its corresponding type declarations.
+.next/types/validator.ts(291,39): error TS2307: Cannot find module '../../src/app/events/layout.js' or its corresponding type declarations.
+.next/types/validator.ts(309,39): error TS2307: Cannot find module '../../src/app/news/layout.js' or its corresponding type declarations.
+.next/types/validator.ts(318,39): error TS2307: Cannot find module '../../src/app/notifications/layout.js' or its corresponding type declarations.
+.next/types/validator.ts(327,39): error TS2307: Cannot find module '../../src/app/organizations/layout.js' or its corresponding type declarations.
