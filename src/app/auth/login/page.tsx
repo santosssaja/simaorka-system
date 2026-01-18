@@ -9,10 +9,11 @@ import { Input } from "@/components/shared/ui/input"
 import { Label } from "@/components/shared/ui/label"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useState, Suspense } from "react"
 import { API_URL, BACKEND_TYPE } from "@/lib/config"
+import { dataProvider } from "@/data/provider"
 
-export default function LoginPage() {
+function LoginForm() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
@@ -28,17 +29,16 @@ export default function LoginPage() {
     setError(null)
 
     try {
-      const backendType = BACKEND_TYPE
-      if (backendType === "serverless") {
+      if (BACKEND_TYPE === "serverless") {
         const { error } = await supabase.auth.signInWithPassword({
           email,
           password,
         })
         if (error) throw error
       } else {
-        // Use server action for dummy/other backends
-        const { signInAction } = await import("@/app/actions")
-        await signInAction()
+        // Dummy or other modes - client side login
+        // For dummy, we simulate login by setting session provided by dataProvider
+        await dataProvider.auth.loginGoogle()
       }
 
       const loginCard = document.querySelector(".login-card")
@@ -61,17 +61,14 @@ export default function LoginPage() {
     setError(null)
 
     try {
-      const backendType = BACKEND_TYPE
-
-      if (backendType === "server") {
-        // Redirection handled by Backend abstraction (API)
-        // We import dynamically to avoid server-side deps issues on client? 
-        // Note: Backend abstraction is isomorphic usually.
-        // But here we can't use `Backend` directly inside client component if it imports server-only stuff?
-        // Actually Backend factory imports repositories which are classes.
-        // Let's assume we can use it or manually redirect.
-        // Manually redirecting is safer to avoid coupling client to unused Backend code if tree-shaking fails.
+      if (BACKEND_TYPE === "server") {
         window.location.href = `${API_URL}/auth/google`
+        return
+      }
+
+      if (BACKEND_TYPE === "dummy" || BACKEND_TYPE === "serverless-dummy") {
+        await dataProvider.auth.loginGoogle()
+        router.push("/dashboard")
         return
       }
 
@@ -177,3 +174,12 @@ export default function LoginPage() {
     </div>
   )
 }
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  )
+}
+

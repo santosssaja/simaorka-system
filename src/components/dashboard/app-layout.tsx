@@ -2,7 +2,7 @@
 
 import { AppSidebar } from "./app-sidebar"
 import { useState } from "react"
-import { User, Notification } from "@/backend/interfaces/types"
+import { User, Notification } from "@/data/provider/types"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/shared/ui/sheet"
 import { Button } from "@/components/shared/ui/button"
 import { Menu } from "lucide-react"

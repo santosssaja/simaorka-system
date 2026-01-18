@@ -33,13 +33,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/shared/ui/dropdown-menu"
-import { Backend } from "@/backend"
+// import { Backend } from "@/backend" // REMOVED
 import { BACKEND_TYPE } from "@/lib/config"
 import { Badge } from "@/components/shared/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/shared/ui/avatar"
 import { cn } from "@/lib/utils"
-import { User, Notification } from "@/backend/interfaces/types"
+// import { User, Notification } from "@/backend/interfaces/types" // UPDATED
+import { User, Notification } from "@/data/provider/types"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/shared/ui/select"
+import { dataProvider } from "@/data/provider"
 
 interface AppSidebarProps {
   isExpanded: boolean
@@ -64,8 +66,7 @@ export function AppSidebar({ isExpanded, setIsExpanded, user, notifications, cla
     if (backendType === "serverless") {
       await supabase.auth.signOut()
     } else {
-      const { signOutAction } = await import("@/app/actions")
-      await signOutAction()
+      await dataProvider.auth.logout()
     }
     router.push("/")
     router.refresh()

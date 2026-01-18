@@ -1,6 +1,7 @@
 "use client"
 
-import { OrgDocument } from "@/backend/interfaces/types"
+import { OrgDocument } from "@/data/provider/types"
+import { dataProvider } from "@/data/provider"
 import { Button } from "@/components/shared/ui/button"
 import {
     Table,
@@ -12,7 +13,7 @@ import {
 } from "@/components/shared/ui/table"
 import { FileText, Link as LinkIcon, Trash2, Download, ExternalLink } from "lucide-react"
 import { format } from "date-fns"
-import { Backend } from "@/backend"
+// import { Backend } from "@/backend"
 import { useRouter } from "next/navigation"
 
 interface DocumentListProps {
@@ -23,10 +24,10 @@ interface DocumentListProps {
 export function DocumentList({ documents, isOwner = true }: DocumentListProps) {
     const router = useRouter()
 
-    const handleDelete = async (id: string) => {
+    const handleDelete = async (doc: OrgDocument) => {
         if (!confirm("Are you sure you want to delete this document?")) return
         try {
-            await Backend.documents.delete(id)
+            await dataProvider.documents.delete(doc.organization_id, doc.id)
             router.refresh()
         } catch {
             alert("Failed to delete document")
@@ -75,7 +76,7 @@ export function DocumentList({ documents, isOwner = true }: DocumentListProps) {
                                         </a>
                                     </Button>
                                     {isOwner && (
-                                        <Button variant="ghost" size="icon" onClick={() => handleDelete(doc.id)} className="text-destructive hover:text-destructive/90">
+                                        <Button variant="ghost" size="icon" onClick={() => handleDelete(doc)} className="text-destructive hover:text-destructive/90">
                                             <Trash2 className="h-4 w-4" />
                                         </Button>
                                     )}

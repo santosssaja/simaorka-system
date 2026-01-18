@@ -1,16 +1,15 @@
 "use server"
 
-import { Backend } from "@/backend"
-import { redirect } from "next/navigation"
+import { dataProvider } from "@/data/provider"
 
 export async function signInAction() {
-    await Backend.auth.signIn()
+    await dataProvider.auth.loginGoogle()
 }
 
 export async function signOutAction() {
-    await Backend.auth.signOut()
+    await dataProvider.auth.logout()
 }
 
 export async function signUpAction() {
-    await Backend.auth.signIn()
+    await dataProvider.auth.loginGoogle()
 }

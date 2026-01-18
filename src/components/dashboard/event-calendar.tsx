@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/shared/ui/button'
 import { Badge } from '@/components/shared/ui/badge'
 
-import { Event } from "@/backend/interfaces/types"
+import { Event } from "@/data/provider/types"
 
 interface EventCalendarProps {
   events: Event[]

@@ -1,8 +1,8 @@
 "use client"
 
 import { createContext, useContext, useEffect, useState } from "react"
-import { User } from "@/backend/interfaces/types"
-import { Backend } from "@/backend" // Note: This might cause issues if Backend is server-only. 
+import { User } from "@/data/provider/types"
+
 // Ideally, we should fetch via Server Actions or API routes. 
 // For this rapid prototype/wireframe phase, we might mock it or assume this component runs in a way that can access storage/cookies if 'Backend' just wraps fetch calls.
 // However, since Backend is defined as server-side usually, we'll strip it for now and simulate or use a server action pattern later.

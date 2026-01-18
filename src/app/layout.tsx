@@ -3,11 +3,10 @@ import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
-import { TopNav } from "@/components/shared/top-nav"
-import { AuthProvider } from "@/components/shared/auth-provider"
+import { QueryProvider } from "@/data/queries/provider"
 
-const _geist = Geist({ subsets: ["latin"] })
-const _geistMono = Geist_Mono({ subsets: ["latin"] })
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist" })
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" })
 
 export const metadata: Metadata = {
   title: "SIMAORKA - Sistem Manajemen Organisasi Kampus",
@@ -39,16 +38,14 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
-      <body className={`font-sans antialiased min-h-screen bg-background flex flex-col`}>
-        <AuthProvider>
-          <TopNav />
-          <main className="flex-1">
-            {children}
-          </main>
-        </AuthProvider>
+    <html lang="id" className={`${geist.variable} ${geistMono.variable}`}>
+      <body className="font-sans antialiased min-h-screen bg-background">
+        <QueryProvider>
+          {children}
+        </QueryProvider>
         <Analytics />
       </body>
     </html>
   )
 }
+

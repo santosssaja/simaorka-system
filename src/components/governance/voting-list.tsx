@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from "@/components/shared/ui/button"
 import { Badge } from "@/components/shared/ui/badge"
 import { useToast } from "@/components/shared/ui/use-toast"
-import { Vote } from "@/backend/interfaces/types"
+import { Vote } from "@/data/provider/types"
 import { Vote as VoteIcon } from "lucide-react"
 
 interface VotingListProps {

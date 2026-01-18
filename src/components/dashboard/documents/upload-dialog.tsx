@@ -13,7 +13,7 @@ import {
 } from "@/components/shared/ui/dialog"
 import { Input } from "@/components/shared/ui/input"
 import { Label } from "@/components/shared/ui/label"
-import { Backend } from "@/backend"
+import { dataProvider } from "@/data/provider"
 import { Upload, Link as LinkIcon, FileText } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shared/ui/tabs"
 import { useRouter } from "next/navigation"
@@ -49,16 +49,16 @@ export function UploadDocumentDialog({ orgId, onSuccess }: UploadDocumentDialogP
                 return
             }
 
-            await Backend.documents.upload(
+            await dataProvider.documents.upload(
+                orgId,
                 {
                     organization_id: orgId,
                     title: title || (file ? file.name : "Untitled Link"),
                     url: docUrl,
-                    type: docType,
+                    type: docType as "file" | "link",
                     size_bytes: file ? file.size : 0,
-                    created_at: new Date().toISOString() // will be overwritten by backend or DB usually, but required by type? No, Omit<..., "created_at"> in interface
-                    // Actually interface says Omit<OrgDocument, "id" | "created_at"> so we don't need to pass created_at
-                } as any, // Type assertion because repository interface says Omit<..., "id" | "created_at"> but implementation might expect compatible object
+                    access_level: "all_members", // Default
+                },
                 activeTab === "file" ? file! : undefined
             )
 

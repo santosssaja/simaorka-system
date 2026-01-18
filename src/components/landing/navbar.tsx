@@ -17,7 +17,8 @@ import {
 } from "@/components/shared/ui/dropdown-menu"
 import { Badge } from "@/components/shared/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/shared/ui/avatar"
-import { User, Notification } from "@/backend/interfaces/types"
+import { User, Notification } from "@/data/provider/types" // Updated import
+import { dataProvider } from "@/data/provider" // Added import
 
 interface NavbarProps {
   user: User | null
@@ -35,9 +36,8 @@ export function Navbar({ user, notifications }: NavbarProps) {
     if (backendType === "serverless") {
       await supabase.auth.signOut()
     } else {
-      // Use server action for dummy/other backends
-      const { signOutAction } = await import("@/app/actions")
-      await signOutAction()
+      // Use dataProvider for dummy/other backends
+      await dataProvider.auth.logout()
     }
     router.push("/")
     router.refresh()
