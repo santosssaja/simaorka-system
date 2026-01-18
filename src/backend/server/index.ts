@@ -6,6 +6,7 @@ import { ServerEventRepository } from "./event-repository"
 
 import { ServerAnnouncementRepository } from "./announcement-repository"
 import { ServerNotificationRepository } from "./notification-repository"
+import { ServerDocumentRepository } from "./document-repository"
 
 export const ServerBackend: BackendInterface = {
     organizations: new ServerOrganizationRepository(),
@@ -20,4 +21,5 @@ export const ServerBackend: BackendInterface = {
     governance: {} as any,
     discussions: {} as any,
     chat: {} as any,
+    documents: new ServerDocumentRepository(),
 }

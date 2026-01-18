@@ -1,11 +1,12 @@
-import { createServerClient } from "@/lib/supabase/server"
-import { Organization } from "../interfaces/types"
+import { createClient } from "@/lib/supabase/client"
+import { Organization, OrganizationMember } from "../interfaces/types"
 import { OrganizationRepository } from "../interfaces/repositories"
 
 export class SupabaseOrganizationRepository implements OrganizationRepository {
+    private supabase = createClient()
+
     async getById(id: string): Promise<Organization | null> {
-        const supabase = await createServerClient()
-        const { data, error } = await supabase
+        const { data, error } = await this.supabase
             .from("organizations")
             .select("*")
             .eq("id", id)
@@ -16,15 +17,13 @@ export class SupabaseOrganizationRepository implements OrganizationRepository {
     }
 
     async list(): Promise<Organization[]> {
-        const supabase = await createServerClient()
-        const { data, error } = await supabase.from("organizations").select("*")
+        const { data, error } = await this.supabase.from("organizations").select("*")
         if (error) return []
         return data as Organization[]
     }
 
     async getBySlug(slug: string): Promise<Organization | null> {
-        const supabase = await createServerClient()
-        const { data, error } = await supabase
+        const { data, error } = await this.supabase
             .from("organizations")
             .select("*")
             .eq("slug", slug)
@@ -34,20 +33,18 @@ export class SupabaseOrganizationRepository implements OrganizationRepository {
         return data as Organization
     }
 
-    async getMembers(orgId: string): Promise<any[]> {
-        const supabase = await createServerClient()
-        const { data, error } = await supabase
+    async getMembers(orgId: string): Promise<OrganizationMember[]> {
+        const { data, error } = await this.supabase
             .from("organization_members")
             .select("*, user:users(*)")
             .eq("organization_id", orgId)
 
         if (error) return []
-        return data || []
+        return data as unknown as OrganizationMember[]
     }
 
     async create(org: Omit<Organization, "id" | "created_at" | "slug">): Promise<Organization> {
-        const supabase = await createServerClient()
-        const { data, error } = await supabase.from("organizations").insert(org).select().single()
+        const { data, error } = await this.supabase.from("organizations").insert(org).select().single()
         if (error) throw error
         return data as Organization
     }

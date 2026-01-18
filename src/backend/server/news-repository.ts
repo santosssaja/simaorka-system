@@ -1,7 +1,7 @@
 import { NewsPost } from "../interfaces/types"
 import { NewsRepository } from "../interfaces/repositories"
 
-const API_URL = process.env.API_URL || "http://localhost:8000"
+import { API_URL } from "@/lib/config"
 
 export class ServerNewsRepository implements NewsRepository {
     async getById(id: string): Promise<NewsPost | null> {

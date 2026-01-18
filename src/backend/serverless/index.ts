@@ -8,6 +8,7 @@ import { SupabaseNotificationRepository } from "./notification-repository"
 import { DummyGovernanceRepository } from "../serverless-dummy/governance-repository"
 import { DummyDiscussionRepository } from "../serverless-dummy/discussions-repository"
 import { DummyChatRepository } from "../serverless-dummy/chat-repository"
+import { SupabaseDocumentRepository } from "./document-repository"
 
 export const SupabaseBackend: BackendInterface = {
     organizations: new SupabaseOrganizationRepository(),
@@ -22,4 +23,5 @@ export const SupabaseBackend: BackendInterface = {
     governance: new DummyGovernanceRepository(),
     discussions: new DummyDiscussionRepository(),
     chat: new DummyChatRepository(),
+    documents: new SupabaseDocumentRepository(),
 }

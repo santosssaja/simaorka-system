@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { createClient } from "@/lib/supabase/client"
+import { Backend } from "@/backend"
 import { Button } from "@/components/shared/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/shared/ui/card"
 import { Input } from "@/components/shared/ui/input"
@@ -10,18 +10,25 @@ import { Label } from "@/components/shared/ui/label"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/shared/ui/select"
+import { API_URL, BACKEND_TYPE } from "@/lib/config"
 
 export default function SignUpPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [fullName, setFullName] = useState("")
+  const [nim, setNim] = useState("")
+  const [faculty, setFaculty] = useState("")
+  const [major, setMajor] = useState("")
+  const [entryYear, setEntryYear] = useState("")
   const [repeatPassword, setRepeatPassword] = useState("")
+
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
   const router = useRouter()
 
-  const supabase = createClient()
+
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -35,26 +42,24 @@ export default function SignUpPage() {
     }
 
     try {
-      const backendType = process.env.NEXT_PUBLIC_BACKEND_TYPE || "serverless-dummy"
+      const backendType = BACKEND_TYPE
 
-      if (backendType === "serverless") {
-        const { error } = await supabase.auth.signUp({
+      if (backendType === "serverless" || backendType === "server" || backendType === "serverless-dummy") {
+        await Backend.auth.signUp({
           email,
           password,
-          options: {
-            emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || `${window.location.origin}/dashboard`,
-            data: {
-              full_name: fullName,
-            },
-          },
+          full_name: fullName,
+          nim,
+          faculty,
+          major,
+          entry_year: parseInt(entryYear, 10)
         })
-        if (error) throw error
-        router.push("/auth/verify-email")
-      } else {
-        // Dummy Auth
-        const { signUpAction } = await import("@/app/actions")
-        await signUpAction()
-        router.push("/dashboard")
+
+        if (backendType === "serverless") {
+          router.push("/auth/verify-email")
+        } else {
+          router.push("/dashboard")
+        }
       }
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred")
@@ -67,14 +72,15 @@ export default function SignUpPage() {
     setIsGoogleLoading(true)
     setError(null)
 
+    const backendType = BACKEND_TYPE
+
+    if (backendType === "server") {
+      window.location.href = `${API_URL}/auth/google`
+      return
+    }
+
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
-        },
-      })
-      if (error) throw error
+      await Backend.auth.signInWithOAuth('google')
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred")
       setIsGoogleLoading(false)
@@ -83,16 +89,16 @@ export default function SignUpPage() {
 
   return (
     <div className="flex min-h-screen w-full items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm">
+      <div className="w-full max-w-sm md:max-w-md">
         <div className="flex flex-col gap-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-2xl">Daftar</CardTitle>
-              <CardDescription>Buat akun baru untuk bergabung</CardDescription>
+              <CardTitle className="text-2xl">Daftar Akun Mahasiswa</CardTitle>
+              <CardDescription>Lengkapi data diri untuk bergabung dengan SIMAORKA</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSignUp}>
-                <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-4">
                   <Button
                     type="button"
                     variant="outline"
@@ -121,28 +127,75 @@ export default function SignUpPage() {
                     {isGoogleLoading ? "Menghubungkan..." : "Daftar dengan Google"}
                   </Button>
 
-                  <div className="relative">
+                  <div className="relative my-2">
                     <div className="absolute inset-0 flex items-center">
                       <span className="w-full border-t" />
                     </div>
                     <div className="relative flex justify-center text-xs uppercase">
-                      <span className="bg-background px-2 text-muted-foreground">Atau lanjutkan dengan</span>
+                      <span className="bg-background px-2 text-muted-foreground">Atau isi data manual</span>
                     </div>
                   </div>
 
+                  {/* Personal Info */}
                   <div className="grid gap-2">
                     <Label htmlFor="fullName">Nama Lengkap</Label>
                     <Input
                       id="fullName"
-                      type="text"
-                      placeholder="John Doe"
+                      placeholder="Contoh: Budi Santoso"
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                     />
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="email">Email</Label>
+                    <Label htmlFor="nim">NIM (Nomor Induk Mahasiswa)</Label>
+                    <Input
+                      id="nim"
+                      placeholder="Contoh: 210601..."
+                      type="number"
+                      required
+                      value={nim}
+                      onChange={(e) => setNim(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="grid gap-2">
+                      <Label htmlFor="faculty">Fakultas</Label>
+                      <Input
+                        id="faculty"
+                        placeholder="Teknik"
+                        required
+                        value={faculty}
+                        onChange={(e) => setFaculty(e.target.value)}
+                      />
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="entryYear">Angkatan</Label>
+                      <Input
+                        id="entryYear"
+                        placeholder="2023"
+                        type="number"
+                        required
+                        value={entryYear}
+                        onChange={(e) => setEntryYear(e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid gap-2">
+                    <Label htmlFor="major">Program Studi (Jurusan)</Label>
+                    <Input
+                      id="major"
+                      placeholder="Informatika"
+                      required
+                      value={major}
+                      onChange={(e) => setMajor(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="grid gap-2">
+                    <Label htmlFor="email">Email Kampus / Pribadi</Label>
                     <Input
                       id="email"
                       type="email"
@@ -152,6 +205,7 @@ export default function SignUpPage() {
                       onChange={(e) => setEmail(e.target.value)}
                     />
                   </div>
+
                   <div className="grid gap-2">
                     <Label htmlFor="password">Password</Label>
                     <Input
@@ -172,9 +226,11 @@ export default function SignUpPage() {
                       onChange={(e) => setRepeatPassword(e.target.value)}
                     />
                   </div>
-                  {error && <p className="text-sm text-destructive">{error}</p>}
-                  <Button type="submit" className="w-full" disabled={isLoading || isGoogleLoading}>
-                    {isLoading ? "Membuat akun..." : "Daftar"}
+
+                  {error && <p className="text-sm text-destructive font-medium bg-destructive/10 p-2 rounded text-center">{error}</p>}
+
+                  <Button type="submit" className="w-full mt-2" disabled={isLoading || isGoogleLoading}>
+                    {isLoading ? "Memproses Data..." : "Buat Akun"}
                   </Button>
                 </div>
                 <div className="mt-4 text-center text-sm">

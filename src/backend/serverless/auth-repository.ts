@@ -1,40 +1,59 @@
-import { User } from "../interfaces/types"
-import { createServerClient } from "@/lib/supabase/server"
 import { AuthRepository } from "../interfaces/repositories"
+import { User, SignUpInput } from "../interfaces/types"
+import { createClient } from "@/lib/supabase/client"
 
 export class SupabaseAuthRepository implements AuthRepository {
+    private supabase = createClient()
+
     async getUser(): Promise<User | null> {
-        const supabase = await createServerClient()
-        const {
-            data: { user },
-        } = await supabase.auth.getUser()
-
+        const { data: { user } } = await this.supabase.auth.getUser()
         if (!user) return null
-
-        // Fetch profile
-        const { data: profile } = await supabase
-            .from("profiles")
-            .select("*")
-            .eq("id", user.id)
-            .single()
 
         return {
             id: user.id,
-            email: user.email || "",
-            full_name: profile?.full_name,
-            avatar_url: profile?.avatar_url,
-            role: profile?.role,
-            is_active: true, // Default to true for now
+            email: user.email!,
+            full_name: user.user_metadata?.full_name,
+            avatar_url: user.user_metadata?.avatar_url,
+            is_active: true,
+            role: user.user_metadata?.role
         }
     }
 
-    async signIn(): Promise<void> {
-        // This is usually handled client-side or via redirects, 
-        // but we can implement specific logic here if needed.
+    async signIn(email?: string, password?: string): Promise<void> {
+        if (!email || !password) throw new Error("Email and password required")
+        const { error } = await this.supabase.auth.signInWithPassword({ email, password })
+        if (error) throw error
+    }
+
+    async signInWithOAuth(provider: string): Promise<void> {
+        const { error } = await this.supabase.auth.signInWithOAuth({
+            provider: provider as any,
+            options: {
+                redirectTo: `${window.location.origin}/auth/callback`
+            }
+        })
+        if (error) throw error
+    }
+
+    async signUp(data: SignUpInput): Promise<void> {
+        const { error } = await this.supabase.auth.signUp({
+            email: data.email,
+            password: data.password,
+            options: {
+                emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || `${window.location.origin}/dashboard`,
+                data: {
+                    full_name: data.full_name,
+                    nim: data.nim,
+                    faculty: data.faculty,
+                    major: data.major,
+                    entry_year: data.entry_year,
+                },
+            },
+        })
+        if (error) throw error
     }
 
     async signOut(): Promise<void> {
-        const supabase = await createServerClient()
-        await supabase.auth.signOut()
+        await this.supabase.auth.signOut()
     }
 }

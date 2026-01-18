@@ -6,7 +6,7 @@ const organizationData: Organization[] = [
     {
         id: "1",
         slug: "robotika",
-        name: "Robotika UGM",
+        name: "Robotika",
         description: "Komunitas robotika terbesar di kampus",
         vision: "Menjadi wadah pengembangan teknologi robotika terbaik di kampus",
         mission: "Mengembangkan kemampuan mahasiswa dalam bidang robotika",

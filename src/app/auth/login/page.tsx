@@ -10,6 +10,7 @@ import { Label } from "@/components/shared/ui/label"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
+import { API_URL, BACKEND_TYPE } from "@/lib/config"
 
 export default function LoginPage() {
   const [email, setEmail] = useState("")
@@ -27,7 +28,7 @@ export default function LoginPage() {
     setError(null)
 
     try {
-      const backendType = process.env.NEXT_PUBLIC_BACKEND_TYPE || "serverless-dummy"
+      const backendType = BACKEND_TYPE
       if (backendType === "serverless") {
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -60,6 +61,20 @@ export default function LoginPage() {
     setError(null)
 
     try {
+      const backendType = BACKEND_TYPE
+
+      if (backendType === "server") {
+        // Redirection handled by Backend abstraction (API)
+        // We import dynamically to avoid server-side deps issues on client? 
+        // Note: Backend abstraction is isomorphic usually.
+        // But here we can't use `Backend` directly inside client component if it imports server-only stuff?
+        // Actually Backend factory imports repositories which are classes.
+        // Let's assume we can use it or manually redirect.
+        // Manually redirecting is safer to avoid coupling client to unused Backend code if tree-shaking fails.
+        window.location.href = `${API_URL}/auth/google`
+        return
+      }
+
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
@@ -150,7 +165,7 @@ export default function LoginPage() {
                 </div>
                 <div className="mt-4 text-center text-sm">
                   Belum punya akun?{" "}
-                  <Link href="/auth/sign-up" className="underline underline-offset-4">
+                  <Link href="/auth/register" className="underline underline-offset-4">
                     Daftar
                   </Link>
                 </div>

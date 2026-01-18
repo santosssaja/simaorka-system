@@ -1,46 +1,37 @@
-import { cookies } from "next/headers"
 import { AuthRepository } from "../interfaces/repositories"
-import { User } from "../interfaces/types"
+import { User, SignUpInput } from "../interfaces/types"
 
 export class DummyAuthRepository implements AuthRepository {
     async getUser(): Promise<User | null> {
-        const cookieStore = await cookies()
-        const hasSession = cookieStore.get("dummy_session")
-
-        if (!hasSession) {
-            return null
-        }
-
-        // Return a mocked user
+        // Mock user
         return {
-            id: "dummy-user-id",
-            email: "demo@simaorka.com",
-            full_name: "Demo User",
-            role: "superadmin", // Changed to superadmin to allow testing admin pages
-            avatar_url: "/abstract-geometric-shapes.png",
+            id: "dummy-user-123",
+            email: "user@simaorka.id",
+            full_name: "Mahasiswa Dummy",
             is_active: true,
+            role: "member"
         }
     }
 
-    async signIn(): Promise<void> {
-        const cookieStore = await cookies()
-        // Set a dummy session cookie
-        cookieStore.set("dummy_session", "true", {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
-            path: "/",
-            maxAge: 60 * 60 * 24 * 7, // 1 week
-        })
+    async signIn(email?: string, password?: string): Promise<void> {
+        // Simulate immediate success
+        return Promise.resolve()
+    }
+
+    async signInWithOAuth(provider: string): Promise<void> {
+        // Simulate immediate redirect to dashboard
+        if (typeof window !== 'undefined') {
+            window.location.href = "/dashboard"
+        }
+    }
+
+    async signUp(data: SignUpInput): Promise<void> {
+        return Promise.resolve()
     }
 
     async signOut(): Promise<void> {
-        const cookieStore = await cookies()
-        // Remove the dummy session cookie by expiring it immediately
-        cookieStore.set("dummy_session", "", {
-            path: "/",
-            expires: new Date(0),
-            maxAge: 0
-        })
+        if (typeof window !== 'undefined') {
+            window.location.href = "/"
+        }
     }
 }

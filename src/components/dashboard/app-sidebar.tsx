@@ -33,6 +33,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/shared/ui/dropdown-menu"
+import { Backend } from "@/backend"
+import { BACKEND_TYPE } from "@/lib/config"
 import { Badge } from "@/components/shared/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/shared/ui/avatar"
 import { cn } from "@/lib/utils"
@@ -58,7 +60,7 @@ export function AppSidebar({ isExpanded, setIsExpanded, user, notifications, cla
   const currentOrgSlug = orgSlugMatch ? orgSlugMatch[1] : null
 
   const handleSignOut = async () => {
-    const backendType = process.env.NEXT_PUBLIC_BACKEND_TYPE || "serverless-dummy"
+    const backendType = BACKEND_TYPE
     if (backendType === "serverless") {
       await supabase.auth.signOut()
     } else {
@@ -87,6 +89,7 @@ export function AppSidebar({ isExpanded, setIsExpanded, user, notifications, cla
     { href: `/org/${currentOrgSlug}/events`, label: "Acara & Kalender", icon: Calendar },
     { href: `/org/${currentOrgSlug}/discussions`, label: "Diskusi", icon: MessageSquare },
     { href: `/org/${currentOrgSlug}/chat`, label: "Chat", icon: MessageCircle },
+    { href: `/org/${currentOrgSlug}/documents`, label: "Dokumen", icon: FileText },
     { href: `/org/${currentOrgSlug}/members`, label: "Anggota", icon: Users },
     // Admin only ideally:
     { href: `/org/${currentOrgSlug}/finance`, label: "Keuangan", icon: CreditCard },

@@ -1,7 +1,7 @@
 import { AuthRepository } from "../interfaces/repositories"
-import { User } from "../interfaces/types"
+import { User, SignUpInput } from "../interfaces/types"
 
-const API_URL = process.env.API_URL || "http://localhost:8000"
+import { API_URL } from "@/lib/config"
 
 export class ServerAuthRepository implements AuthRepository {
     async getUser(): Promise<User | null> {
@@ -14,11 +14,30 @@ export class ServerAuthRepository implements AuthRepository {
         }
     }
 
-    async signIn(): Promise<void> {
-        // Implement sign in call
+    async signIn(email?: string, password?: string): Promise<void> {
+        // Implement standard login (fetch)
+        await fetch(`${API_URL}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        })
+    }
+
+    async signInWithOAuth(provider: string): Promise<void> {
+        if (typeof window !== 'undefined') {
+            window.location.href = `${API_URL}/auth/${provider}`
+        }
+    }
+
+    async signUp(data: SignUpInput): Promise<void> {
+        await fetch(`${API_URL}/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        })
     }
 
     async signOut(): Promise<void> {
-        // Implement sign out call
+        await fetch(`${API_URL}/auth/logout`, { method: 'POST' })
     }
 }

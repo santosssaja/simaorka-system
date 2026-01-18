@@ -3,11 +3,13 @@ import { DummyBackend } from "./serverless-dummy"
 import { SupabaseBackend } from "./serverless"
 import { ServerBackend } from "./server"
 
-const BACKEND_TYPE = process.env.NEXT_PUBLIC_BACKEND_TYPE || "serverless-dummy"
+
+import { BACKEND_TYPE } from "@/lib/config"
 
 let Backend: BackendInterface
 
 switch (BACKEND_TYPE) {
+    case "server":
     case "server":
         Backend = ServerBackend
         break

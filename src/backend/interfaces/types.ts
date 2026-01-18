@@ -14,6 +14,7 @@ export type NotificationType = 'announcement' | 'event' | 'org_application' | 's
 export type FinanceTxType = 'income' | 'expense'
 export type FinanceVisibility = 'members_only' | 'public_summary'
 export type FinanceSource = 'manual' | 'web3'
+export type DocumentType = 'file' | 'link'
 export type Web3Chain = 'sepolia' | 'ethereum' | 'polygon' | 'bsc' | 'other'
 export type Web3PaymentStatus = 'pending' | 'confirmed' | 'failed'
 
@@ -56,6 +57,17 @@ export interface Organization {
     is_private: boolean
     status: OrgStatus
     member_count?: number
+    created_at: ISODate
+}
+
+export interface OrgDocument {
+    id: UUID
+    organization_id: UUID
+    title: string
+    url: string
+    type: DocumentType
+    size_bytes?: number
+    uploaded_by?: UUID
     created_at: ISODate
 }
 
@@ -242,4 +254,14 @@ export interface ChatMessage {
     content: string
     created_at: ISODate
     read_by?: UUID[]
+}
+
+export interface SignUpInput {
+    email: string
+    password: string
+    full_name: string
+    nim: string
+    faculty: string
+    major: string
+    entry_year: number
 }

@@ -2,7 +2,7 @@ import {
     Organization, OrganizationMember, NewsPost, Event, Announcement, Notification, User,
     FinanceLedger, FinanceTransaction, Web3Payment,
     OrgPeriod, RoleAssignment, Vote,
-    DiscussionThread, DiscussionPost, ChatThread, ChatMessage
+    DiscussionThread, DiscussionPost, ChatThread, ChatMessage, SignUpInput, OrgDocument
 } from "./types"
 
 export interface OrganizationRepository {
@@ -15,7 +15,9 @@ export interface OrganizationRepository {
 
 export interface AuthRepository {
     getUser(): Promise<User | null>
-    signIn(): Promise<void>
+    signIn(email?: string, password?: string): Promise<void>
+    signInWithOAuth(provider: string): Promise<void>
+    signUp(data: SignUpInput): Promise<void>
     signOut(): Promise<void>
 }
 
@@ -55,6 +57,12 @@ export interface Web3Repository {
     generateNonce(address: string): Promise<string>
     verifyWallet(address: string, signature: string): Promise<boolean>
     recordPayment(payment: Omit<Web3Payment, "id" | "status">): Promise<Web3Payment>
+}
+
+export interface DocumentRepository {
+    list(orgId: string): Promise<OrgDocument[]>
+    upload(doc: Omit<OrgDocument, "id" | "created_at">, file?: File): Promise<OrgDocument>
+    delete(id: string): Promise<void>
 }
 
 export interface OrgPeriodRepository {
@@ -99,4 +107,5 @@ export interface BackendInterface {
     governance: GovernanceRepository
     discussions: DiscussionRepository
     chat: ChatRepository
+    documents: DocumentRepository
 }

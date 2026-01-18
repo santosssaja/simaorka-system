@@ -11,6 +11,7 @@ import { DummyOrgPeriodRepository } from "./org-period-repository"
 import { DummyGovernanceRepository } from "./governance-repository"
 import { DummyDiscussionRepository } from "./discussions-repository"
 import { DummyChatRepository } from "./chat-repository"
+import { DummyDocumentRepository } from "./document-repository"
 
 export const DummyBackend: BackendInterface = {
     organizations: new DummyOrganizationRepository(),
@@ -25,4 +26,5 @@ export const DummyBackend: BackendInterface = {
     governance: new DummyGovernanceRepository(),
     discussions: new DummyDiscussionRepository(),
     chat: new DummyChatRepository(),
+    documents: new DummyDocumentRepository(),
 }

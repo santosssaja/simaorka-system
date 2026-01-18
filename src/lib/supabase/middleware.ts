@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr"
+import { BACKEND_TYPE } from "@/lib/config"
 import { NextResponse, type NextRequest } from "next/server"
 
 export async function updateSession(request: NextRequest) {
@@ -42,7 +43,7 @@ export async function updateSession(request: NextRequest) {
   const isProtectedPath = protectedPaths.some((path) => request.nextUrl.pathname.startsWith(path))
 
   // Auth Check Logic
-  const backendType = process.env.NEXT_PUBLIC_BACKEND_TYPE || "serverless-dummy"
+  const backendType = BACKEND_TYPE
   let paramsAuthenticated = false
 
   if (backendType === "serverless") {

@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/shared/ui/button"
 import { Menu, X, Bell, Shield, LogOut, User as UserIcon } from "lucide-react"
+import { BACKEND_TYPE } from "@/lib/config"
 import { createClient } from "@/lib/supabase/client"
 import {
   DropdownMenu,
@@ -30,7 +31,7 @@ export function Navbar({ user, notifications }: NavbarProps) {
 
   const handleSignOut = async () => {
     // If backend is serverless, sign out via supabase client
-    const backendType = process.env.NEXT_PUBLIC_BACKEND_TYPE || "serverless-dummy"
+    const backendType = BACKEND_TYPE
     if (backendType === "serverless") {
       await supabase.auth.signOut()
     } else {
