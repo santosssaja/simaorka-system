@@ -63,6 +63,7 @@ export function Sidebar({ isOpen, setIsOpen, user, unreadCount = 0, className }:
         ? [
             { href: `/org/${currentOrgSlug}/dashboard`, label: "Dashboard", icon: LayoutDashboard },
             { href: `/org/${currentOrgSlug}/announcements`, label: "Pengumuman", icon: Megaphone },
+            { href: `/org/${currentOrgSlug}/news`, label: "Berita", icon: FileText },
             { href: `/org/${currentOrgSlug}/events`, label: "Acara & Kalender", icon: Calendar },
             { href: `/org/${currentOrgSlug}/discussions`, label: "Diskusi", icon: MessageSquare },
             { href: `/org/${currentOrgSlug}/chat`, label: "Chat", icon: MessageCircle },

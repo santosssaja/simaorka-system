@@ -30,9 +30,11 @@ export default function AnnouncementsPage({ params }: { params: Promise<{ orgId:
                 title="Pengumuman"
                 description="Informasi penting untuk seluruh anggota organisasi"
                 actions={
-                    <Button>
-                        <Plus className="h-4 w-4 mr-2" />
-                        Buat Pengumuman
+                    <Button asChild>
+                        <Link href={`/org/${orgId}/announcements/create`}>
+                            <Plus className="h-4 w-4 mr-2" />
+                            Buat Pengumuman
+                        </Link>
                     </Button>
                 }
             />
@@ -82,7 +84,12 @@ export default function AnnouncementsPage({ params }: { params: Promise<{ orgId:
                                             </span>
                                         </div>
                                         <h3 className="text-lg font-semibold mb-2">{announcement.title}</h3>
-                                        <p className="text-muted-foreground line-clamp-3">{announcement.content}</p>
+                                        <div
+                                            className="text-muted-foreground line-clamp-3 prose prose-sm dark:prose-invert max-w-none"
+                                            dangerouslySetInnerHTML={{
+                                                __html: announcement.content.replace(/<[^>]*>/g, ' ').substring(0, 200) + '...'
+                                            }}
+                                        />
                                         {announcement.author_name && (
                                             <p className="text-xs text-muted-foreground mt-3">
                                                 Oleh: {announcement.author_name}

@@ -3,10 +3,21 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/shared/ui/button"
-import { Menu, X, Search, User } from "lucide-react"
+import { Menu, User, LogOut, LayoutDashboard } from "lucide-react"
 import { useState, useEffect } from "react"
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/shared/ui/sheet"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/shared/ui/avatar"
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/shared/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
+import { useMe } from "@/data/queries"
+import { dataProvider } from "@/data/provider"
+import { useRouter } from "next/navigation"
 
 const navItems = [
     { href: "/explore", label: "Eksplor" },
@@ -15,14 +26,11 @@ const navItems = [
     { href: "/about", label: "Tentang" },
 ]
 
-interface TopNavProps {
-    isLoggedIn?: boolean
-    userName?: string
-}
-
-export function TopNav({ isLoggedIn = false, userName }: TopNavProps) {
+export function TopNav() {
     const pathname = usePathname()
+    const router = useRouter()
     const [isScrolled, setIsScrolled] = useState(false)
+    const { data: user, isLoading } = useMe()
 
     useEffect(() => {
         const handleScroll = () => {
@@ -31,6 +39,14 @@ export function TopNav({ isLoggedIn = false, userName }: TopNavProps) {
         window.addEventListener("scroll", handleScroll)
         return () => window.removeEventListener("scroll", handleScroll)
     }, [])
+
+    const handleLogout = async () => {
+        await dataProvider.auth.logout()
+        router.push("/")
+        router.refresh()
+    }
+
+    const isLoggedIn = !!user && !isLoading
 
     return (
         <header
@@ -72,12 +88,40 @@ export function TopNav({ isLoggedIn = false, userName }: TopNavProps) {
                     {/* Right Side */}
                     <div className="flex items-center gap-3">
                         {isLoggedIn ? (
-                            <Button variant="outline" size="sm" asChild>
-                                <Link href="/dashboard">
-                                    <User className="h-4 w-4 mr-2" />
-                                    {userName || "Dashboard"}
-                                </Link>
-                            </Button>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" className="relative h-9 px-2 gap-2">
+                                        <Avatar className="h-7 w-7">
+                                            <AvatarImage src={user.avatar_url} />
+                                            <AvatarFallback className="text-xs">
+                                                {user.full_name?.charAt(0) || "U"}
+                                            </AvatarFallback>
+                                        </Avatar>
+                                        <span className="hidden sm:inline text-sm font-medium">
+                                            {user.full_name?.split(" ")[0] || "User"}
+                                        </span>
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="w-48">
+                                    <DropdownMenuItem asChild>
+                                        <Link href="/dashboard" className="gap-2">
+                                            <LayoutDashboard className="h-4 w-4" />
+                                            Dashboard
+                                        </Link>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem asChild>
+                                        <Link href="/profile" className="gap-2">
+                                            <User className="h-4 w-4" />
+                                            Profil
+                                        </Link>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem onClick={handleLogout} className="gap-2 text-destructive">
+                                        <LogOut className="h-4 w-4" />
+                                        Keluar
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
                         ) : (
                             <>
                                 <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
@@ -115,7 +159,22 @@ export function TopNav({ isLoggedIn = false, userName }: TopNavProps) {
                                         </SheetClose>
                                     ))}
                                     <div className="border-t pt-4 mt-4">
-                                        {!isLoggedIn && (
+                                        {isLoggedIn ? (
+                                            <>
+                                                <SheetClose asChild>
+                                                    <Link href="/dashboard" className="flex items-center gap-2 px-4 py-3 rounded-lg hover:bg-accent">
+                                                        <LayoutDashboard className="h-4 w-4" />
+                                                        Dashboard
+                                                    </Link>
+                                                </SheetClose>
+                                                <SheetClose asChild>
+                                                    <Button variant="ghost" className="w-full justify-start text-destructive" onClick={handleLogout}>
+                                                        <LogOut className="h-4 w-4 mr-2" />
+                                                        Keluar
+                                                    </Button>
+                                                </SheetClose>
+                                            </>
+                                        ) : (
                                             <SheetClose asChild>
                                                 <Button className="w-full" asChild>
                                                     <Link href="/auth/login">Masuk</Link>

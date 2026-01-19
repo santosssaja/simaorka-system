@@ -101,7 +101,7 @@ export default function GlobalEventsPage() {
                                                                     {event.title}
                                                                 </h3>
                                                                 <p className="text-sm text-muted-foreground line-clamp-2 mt-1">
-                                                                    {event.description}
+                                                                    {event.description?.replace(/<[^>]*>/g, ' ').substring(0, 150) || ''}
                                                                 </p>
                                                                 <div className="flex flex-wrap items-center gap-4 mt-3 text-sm text-muted-foreground">
                                                                     <span className="flex items-center gap-1">

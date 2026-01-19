@@ -4,129 +4,126 @@ import Link from "next/link"
 import { Card, CardContent } from "@/components/shared/ui/card"
 import { Button } from "@/components/shared/ui/button"
 import { Badge } from "@/components/shared/ui/badge"
-import { TopNav } from "@/components/layout/TopNav"
-import { Newspaper, Calendar, ChevronRight, Search } from "lucide-react"
 import { Input } from "@/components/shared/ui/input"
+import { TopNav } from "@/components/layout/TopNav"
+import { Footer } from "@/components/landing/footer"
+import { useGlobalNews } from "@/data/queries"
+import { FileText, Calendar, Loader2, ArrowRight, Search } from "lucide-react"
 import { format } from "date-fns"
 import { id as idLocale } from "date-fns/locale"
-
-// Mock news data (will be replaced with real API)
-const mockNews = [
-    {
-        id: "news-1",
-        title: "HIMTI Raih Juara 1 Hackathon Nasional 2026",
-        excerpt: "Tim dari HIMTI berhasil meraih juara pertama dalam kompetisi hackathon tingkat nasional dengan tema Smart Campus.",
-        author: "Admin HIMTI",
-        org_name: "HIMTI",
-        org_slug: "himti",
-        cover_url: null,
-        created_at: new Date().toISOString(),
-        category: "Prestasi",
-    },
-    {
-        id: "news-2",
-        title: "Pembukaan Pendaftaran Anggota BEM Periode 2026/2027",
-        excerpt: "BEM Fakultas Teknik membuka kesempatan bagi mahasiswa untuk bergabung sebagai pengurus periode baru.",
-        author: "BEM FT",
-        org_name: "BEM Fakultas",
-        org_slug: "bem",
-        cover_url: null,
-        created_at: new Date(Date.now() - 86400000).toISOString(),
-        category: "Pengumuman",
-    },
-    {
-        id: "news-3",
-        title: "UKM Musik Gelar Konser Amal untuk Korban Bencana",
-        excerpt: "Konser amal akan digelar pada akhir bulan ini untuk mengumpulkan donasi bagi korban bencana.",
-        author: "UKM Musik",
-        org_name: "UKM Musik",
-        org_slug: "ukm-musik",
-        cover_url: null,
-        created_at: new Date(Date.now() - 2 * 86400000).toISOString(),
-        category: "Event",
-    },
-]
+import type { NewsPost } from "@/data/provider/types"
+import { useState } from "react"
 
 export default function GlobalNewsPage() {
-    return (
-        <div className="min-h-screen bg-muted/20">
-            <TopNav />
+    const { data: news = [], isLoading } = useGlobalNews()
+    const [searchQuery, setSearchQuery] = useState("")
 
-            {/* Hero */}
-            <div className="bg-gradient-to-br from-primary/5 via-background to-background py-12 border-b">
-                <div className="container px-4">
-                    <div className="max-w-2xl">
-                        <h1 className="text-3xl font-bold mb-4">Berita Kampus</h1>
-                        <p className="text-muted-foreground mb-6">
-                            Ikuti berita terbaru dari berbagai organisasi kemahasiswaan di kampus.
+    const sortedNews = [...news]
+        .filter((n: NewsPost) =>
+            n.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            n.summary?.toLowerCase().includes(searchQuery.toLowerCase())
+        )
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+
+    return (
+        <div className="min-h-screen flex flex-col">
+            <TopNav />
+            <main className="flex-1 pt-20">
+                <div className="container px-4 py-8">
+                    {/* Header */}
+                    <div className="text-center mb-10">
+                        <h1 className="text-3xl md:text-4xl font-bold mb-3">Berita & Artikel</h1>
+                        <p className="text-muted-foreground max-w-2xl mx-auto">
+                            Berita terbaru dari seluruh organisasi kampus
                         </p>
-                        <div className="relative max-w-md">
+                    </div>
+
+                    {/* Search */}
+                    <div className="flex justify-center mb-8">
+                        <div className="relative w-full max-w-md">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input
                                 placeholder="Cari berita..."
-                                className="pl-10 h-11 rounded-xl"
+                                className="pl-10"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
                             />
                         </div>
                     </div>
+
+                    {/* News Grid */}
+                    {isLoading ? (
+                        <div className="flex justify-center py-12">
+                            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                        </div>
+                    ) : sortedNews.length === 0 ? (
+                        <Card className="p-12 text-center max-w-md mx-auto">
+                            <FileText className="h-12 w-12 text-muted-foreground/50 mx-auto mb-4" />
+                            <h3 className="text-lg font-semibold mb-2">Tidak Ada Berita</h3>
+                            <p className="text-muted-foreground">
+                                {searchQuery ? "Tidak ditemukan berita dengan kata kunci tersebut." : "Belum ada berita yang dipublikasikan."}
+                            </p>
+                        </Card>
+                    ) : (
+                        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                            {sortedNews.map((post: NewsPost) => (
+                                <Card
+                                    key={post.id}
+                                    className="overflow-hidden hover:shadow-lg transition-shadow group"
+                                >
+                                    {/* Cover Image */}
+                                    {post.cover_image_url ? (
+                                        <div className="aspect-video w-full overflow-hidden bg-muted">
+                                            <img
+                                                src={post.cover_image_url}
+                                                alt={post.title}
+                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                            />
+                                        </div>
+                                    ) : (
+                                        <div className="aspect-video w-full bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center">
+                                            <FileText className="h-12 w-12 text-primary/30" />
+                                        </div>
+                                    )}
+                                    <CardContent className="p-5">
+                                        <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
+                                            <Badge variant="outline" className="text-xs">
+                                                {post.organization_id.replace("org-", "").toUpperCase()}
+                                            </Badge>
+                                            <span className="flex items-center gap-1">
+                                                <Calendar className="h-3 w-3" />
+                                                {format(new Date(post.created_at), "dd MMM yyyy", { locale: idLocale })}
+                                            </span>
+                                        </div>
+                                        <h3 className="font-semibold mb-2 line-clamp-2 group-hover:text-primary transition-colors">
+                                            {post.title}
+                                        </h3>
+                                        {post.summary && (
+                                            <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
+                                                {post.summary}
+                                            </p>
+                                        )}
+                                        <div className="flex items-center justify-between">
+                                            {post.author_name && (
+                                                <span className="text-xs text-muted-foreground">
+                                                    oleh {post.author_name}
+                                                </span>
+                                            )}
+                                            <Button variant="ghost" size="sm" asChild className="ml-auto">
+                                                <Link href={`/news/${post.id}`}>
+                                                    Baca
+                                                    <ArrowRight className="h-4 w-4 ml-1" />
+                                                </Link>
+                                            </Button>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            ))}
+                        </div>
+                    )}
                 </div>
-            </div>
-
-            {/* News List */}
-            <div className="container px-4 py-8">
-                {mockNews.length === 0 ? (
-                    <Card className="p-12 text-center">
-                        <Newspaper className="h-16 w-16 text-muted-foreground/50 mx-auto mb-4" />
-                        <h3 className="text-xl font-semibold mb-2">Belum Ada Berita</h3>
-                        <p className="text-muted-foreground mb-6">
-                            Belum ada berita yang dipublikasikan saat ini.
-                        </p>
-                        <Button asChild>
-                            <Link href="/explore">Eksplor Organisasi</Link>
-                        </Button>
-                    </Card>
-                ) : (
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {mockNews.map(news => (
-                            <Card key={news.id} className="group overflow-hidden hover:shadow-lg transition-all duration-300">
-                                {/* Cover Image Placeholder */}
-                                <div className="h-40 bg-gradient-to-br from-primary/20 to-purple-500/20 relative">
-                                    <Badge className="absolute top-3 left-3">{news.category}</Badge>
-                                </div>
-
-                                <CardContent className="p-5">
-                                    <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
-                                        <Link href={`/org/${news.org_slug}`} className="hover:text-primary">
-                                            {news.org_name}
-                                        </Link>
-                                        <span>•</span>
-                                        <span>{format(new Date(news.created_at), "dd MMM yyyy", { locale: idLocale })}</span>
-                                    </div>
-
-                                    <h3 className="font-semibold text-lg mb-2 line-clamp-2 group-hover:text-primary transition-colors">
-                                        {news.title}
-                                    </h3>
-
-                                    <p className="text-sm text-muted-foreground line-clamp-3 mb-4">
-                                        {news.excerpt}
-                                    </p>
-
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-xs text-muted-foreground">
-                                            Oleh {news.author}
-                                        </span>
-                                        <Button variant="ghost" size="sm" asChild>
-                                            <Link href={`/news/${news.id}`}>
-                                                Baca
-                                                <ChevronRight className="h-4 w-4 ml-1" />
-                                            </Link>
-                                        </Button>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        ))}
-                    </div>
-                )}
-            </div>
+            </main>
+            <Footer />
         </div>
     )
 }

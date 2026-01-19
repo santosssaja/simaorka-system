@@ -7,21 +7,32 @@ import { Button } from "@/components/shared/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/shared/ui/card"
 import { Input } from "@/components/shared/ui/input"
 import { Label } from "@/components/shared/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/shared/ui/select"
+import { Badge } from "@/components/shared/ui/badge"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState, Suspense } from "react"
 import { API_URL, BACKEND_TYPE } from "@/lib/config"
 import { dataProvider } from "@/data/provider"
+import { User, Shield, GraduationCap } from "lucide-react"
+
+const demoRoles = [
+  { value: "user", label: "Mahasiswa", icon: GraduationCap, description: "Pengguna biasa" },
+  { value: "admin", label: "Admin Organisasi", icon: User, description: "Admin organisasi" },
+  { value: "superadmin", label: "Super Admin", icon: Shield, description: "Admin sistem" },
+]
 
 function LoginForm() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [selectedRole, setSelectedRole] = useState("user")
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
   const router = useRouter()
 
   const supabase = createClient()
+  const isDummy = BACKEND_TYPE === "dummy" || BACKEND_TYPE === "serverless-dummy"
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -36,9 +47,9 @@ function LoginForm() {
         })
         if (error) throw error
       } else {
-        // Dummy or other modes - client side login
-        // For dummy, we simulate login by setting session provided by dataProvider
-        await dataProvider.auth.loginGoogle()
+        // Dummy or other modes - client side login with selected role
+        await dataProvider.auth.loginWithRole?.(selectedRole as "user" | "admin" | "superadmin") ||
+          await dataProvider.auth.loginGoogle()
       }
 
       const loginCard = document.querySelector(".login-card")
@@ -66,9 +77,11 @@ function LoginForm() {
         return
       }
 
-      if (BACKEND_TYPE === "dummy" || BACKEND_TYPE === "serverless-dummy") {
-        await dataProvider.auth.loginGoogle()
+      if (isDummy) {
+        await dataProvider.auth.loginWithRole?.(selectedRole as "user" | "admin" | "superadmin") ||
+          await dataProvider.auth.loginGoogle()
         router.push("/dashboard")
+        router.refresh()
         return
       }
 
@@ -97,6 +110,34 @@ function LoginForm() {
             <CardContent>
               <form onSubmit={handleLogin}>
                 <div className="flex flex-col gap-6">
+                  {/* Demo Role Selector (only for dummy backend) */}
+                  {isDummy && (
+                    <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/30 space-y-3">
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="text-amber-600 border-amber-500">
+                          Demo Mode
+                        </Badge>
+                        <span className="text-xs text-muted-foreground">Pilih role untuk login</span>
+                      </div>
+                      <Select value={selectedRole} onValueChange={setSelectedRole}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {demoRoles.map((role) => (
+                            <SelectItem key={role.value} value={role.value}>
+                              <div className="flex items-center gap-2">
+                                <role.icon className="h-4 w-4" />
+                                <span>{role.label}</span>
+                                <span className="text-xs text-muted-foreground">- {role.description}</span>
+                              </div>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+
                   <Button
                     type="button"
                     variant="outline"
@@ -122,43 +163,48 @@ function LoginForm() {
                         fill="#EA4335"
                       />
                     </svg>
-                    {isGoogleLoading ? "Menghubungkan..." : "Masuk dengan Google"}
+                    {isGoogleLoading ? "Menghubungkan..." : isDummy ? `Masuk sebagai ${demoRoles.find(r => r.value === selectedRole)?.label}` : "Masuk dengan Google"}
                   </Button>
 
-                  <div className="relative">
-                    <div className="absolute inset-0 flex items-center">
-                      <span className="w-full border-t" />
-                    </div>
-                    <div className="relative flex justify-center text-xs uppercase">
-                      <span className="bg-background px-2 text-muted-foreground">Atau lanjutkan dengan</span>
-                    </div>
-                  </div>
+                  {!isDummy && (
+                    <>
+                      <div className="relative">
+                        <div className="absolute inset-0 flex items-center">
+                          <span className="w-full border-t" />
+                        </div>
+                        <div className="relative flex justify-center text-xs uppercase">
+                          <span className="bg-background px-2 text-muted-foreground">Atau lanjutkan dengan</span>
+                        </div>
+                      </div>
 
-                  <div className="grid gap-2">
-                    <Label htmlFor="email">Email</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="m@example.com"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                    />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="password">Password</Label>
-                    <Input
-                      id="password"
-                      type="password"
-                      required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                    />
-                  </div>
+                      <div className="grid gap-2">
+                        <Label htmlFor="email">Email</Label>
+                        <Input
+                          id="email"
+                          type="email"
+                          placeholder="m@example.com"
+                          required
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                        />
+                      </div>
+                      <div className="grid gap-2">
+                        <Label htmlFor="password">Password</Label>
+                        <Input
+                          id="password"
+                          type="password"
+                          required
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                        />
+                      </div>
+                      <Button type="submit" className="w-full" disabled={isLoading || isGoogleLoading}>
+                        {isLoading ? "Masuk..." : "Masuk"}
+                      </Button>
+                    </>
+                  )}
+
                   {error && <p className="text-sm text-destructive">{error}</p>}
-                  <Button type="submit" className="w-full" disabled={isLoading || isGoogleLoading}>
-                    {isLoading ? "Masuk..." : "Masuk"}
-                  </Button>
                 </div>
                 <div className="mt-4 text-center text-sm">
                   Belum punya akun?{" "}
@@ -182,4 +228,3 @@ export default function LoginPage() {
     </Suspense>
   )
 }
-

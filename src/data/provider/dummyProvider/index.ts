@@ -44,6 +44,9 @@ import {
     getUpcomingEvents,
     mockAnnouncements,
     getAnnouncementsByOrgId,
+    mockNews,
+    getNewsByOrgId,
+    getPublicNews,
     mockNotifications,
     getLedgerByOrgId,
     getTransactionsByLedgerId,
@@ -65,6 +68,31 @@ export class DummyProvider implements DataProvider {
                 document.cookie = "dummy_session=true; path=/"
             }
         },
+        async loginWithRole(role: "user" | "admin" | "superadmin"): Promise<void> {
+            if (typeof window !== "undefined") {
+                // Find user with matching role or create one
+                let userForRole = mockUsers.find(u => u.role === role) || mockUser
+                if (role === "superadmin") {
+                    userForRole = mockUsers.find(u => u.role === "superadmin") || {
+                        ...mockUser,
+                        id: "user-superadmin",
+                        full_name: "Super Admin",
+                        email: "admin@simaorka.id",
+                        role: "superadmin",
+                    }
+                } else if (role === "admin") {
+                    userForRole = mockUsers.find(u => u.role === "admin") || {
+                        ...mockUser,
+                        id: "user-admin",
+                        full_name: "Admin User",
+                        email: "admin@org.id",
+                        role: "admin",
+                    }
+                }
+                localStorage.setItem("dummy_session", JSON.stringify({ user: userForRole }))
+                document.cookie = "dummy_session=true; path=/"
+            }
+        },
         async logout(): Promise<void> {
             if (typeof window !== "undefined") {
                 localStorage.removeItem("dummy_session")
@@ -76,8 +104,7 @@ export class DummyProvider implements DataProvider {
                 const session = localStorage.getItem("dummy_session")
                 if (session) return JSON.parse(session)
             }
-            // Auto-login for demo
-            return { user: mockUser }
+            return null
         },
     }
 
@@ -131,8 +158,13 @@ export class DummyProvider implements DataProvider {
             if (!org) return []
             return getEventsByOrgId(org.id).filter((e) => e.is_public)
         },
-        async getOrganizationNews(_slug: string): Promise<NewsPost[]> {
-            return []
+        async getOrganizationNews(slug: string): Promise<NewsPost[]> {
+            const org = getOrgBySlug(slug)
+            if (!org) return []
+            return getNewsByOrgId(org.id).filter((n) => n.status === "published")
+        },
+        async getPublicNews(): Promise<NewsPost[]> {
+            return getPublicNews()
         },
     }
 
@@ -196,6 +228,36 @@ export class DummyProvider implements DataProvider {
         async delete(_orgId: string, id: string): Promise<void> {
             const idx = mockAnnouncements.findIndex((a) => a.id === id)
             if (idx > -1) mockAnnouncements.splice(idx, 1)
+        },
+    }
+
+    // News
+    news = {
+        async list(orgId: string): Promise<NewsPost[]> {
+            return mockNews.filter((n) => n.organization_id === orgId)
+        },
+        async getById(_orgId: string, id: string): Promise<NewsPost | null> {
+            return mockNews.find((n) => n.id === id) || null
+        },
+        async create(orgId: string, data: Omit<NewsPost, "id" | "created_at">): Promise<NewsPost> {
+            const newPost: NewsPost = {
+                ...data,
+                id: `news-${Date.now()}`,
+                created_at: new Date().toISOString(),
+                published_at: data.status === "published" ? new Date().toISOString() : undefined,
+            }
+            mockNews.unshift(newPost)
+            return newPost
+        },
+        async update(_orgId: string, id: string, data: Partial<NewsPost>): Promise<NewsPost> {
+            const post = mockNews.find((n) => n.id === id)
+            if (!post) throw new Error("News not found")
+            Object.assign(post, data)
+            return post
+        },
+        async delete(_orgId: string, id: string): Promise<void> {
+            const idx = mockNews.findIndex((n) => n.id === id)
+            if (idx > -1) mockNews.splice(idx, 1)
         },
     }
 

@@ -99,6 +99,22 @@ export function useAnnouncement(orgId: string, id: string) {
     })
 }
 
+// ============ News ============
+export function useNews(orgId: string) {
+    return useQuery({
+        queryKey: ["news", orgId],
+        queryFn: () => dataProvider.news.list(orgId),
+        enabled: !!orgId,
+    })
+}
+
+export function useGlobalNews() {
+    return useQuery({
+        queryKey: ["news", "global"],
+        queryFn: () => dataProvider.public.getPublicNews(),
+    })
+}
+
 // ============ Events ============
 export function useEvents(orgId: string) {
     return useQuery({

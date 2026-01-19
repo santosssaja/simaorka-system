@@ -30,9 +30,11 @@ export default function EventsPage({ params }: { params: Promise<{ orgId: string
                 title="Acara & Kalender"
                 description="Kelola dan ikuti acara organisasi"
                 actions={
-                    <Button>
-                        <Plus className="h-4 w-4 mr-2" />
-                        Buat Acara
+                    <Button asChild>
+                        <Link href={`/org/${orgId}/events/create`}>
+                            <Plus className="h-4 w-4 mr-2" />
+                            Buat Acara
+                        </Link>
                     </Button>
                 }
             />
@@ -48,9 +50,11 @@ export default function EventsPage({ params }: { params: Promise<{ orgId: string
                     <p className="text-muted-foreground mb-4">
                         Buat acara pertama untuk organisasi ini.
                     </p>
-                    <Button>
-                        <Plus className="h-4 w-4 mr-2" />
-                        Buat Acara
+                    <Button asChild>
+                        <Link href={`/org/${orgId}/events/create`}>
+                            <Plus className="h-4 w-4 mr-2" />
+                            Buat Acara
+                        </Link>
                     </Button>
                 </Card>
             ) : (

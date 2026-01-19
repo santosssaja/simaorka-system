@@ -31,6 +31,7 @@ export interface DataProvider {
     // ============ Auth ============
     auth: {
         loginGoogle(): Promise<void>
+        loginWithRole?(role: "user" | "admin" | "superadmin"): Promise<void>
         logout(): Promise<void>
         getSession(): Promise<{ user: User } | null>
     }
@@ -54,6 +55,7 @@ export interface DataProvider {
         getOrganizationMembers(slug: string): Promise<OrganizationMember[]>
         getOrganizationEvents(slug: string): Promise<Event[]>
         getOrganizationNews(slug: string): Promise<NewsPost[]>
+        getPublicNews(): Promise<NewsPost[]>
     }
 
     // ============ Dashboard ============
@@ -74,6 +76,15 @@ export interface DataProvider {
         getById(orgId: string, id: string): Promise<Announcement | null>
         create(orgId: string, data: Omit<Announcement, "id" | "created_at">): Promise<Announcement>
         update(orgId: string, id: string, data: Partial<Announcement>): Promise<Announcement>
+        delete(orgId: string, id: string): Promise<void>
+    }
+
+    // ============ News ============
+    news: {
+        list(orgId: string): Promise<NewsPost[]>
+        getById(orgId: string, id: string): Promise<NewsPost | null>
+        create(orgId: string, data: Omit<NewsPost, "id" | "created_at">): Promise<NewsPost>
+        update(orgId: string, id: string, data: Partial<NewsPost>): Promise<NewsPost>
         delete(orgId: string, id: string): Promise<void>
     }
 
