@@ -1,7 +1,7 @@
 // Provider Index - Mode switching logic
 import type { DataProvider } from "./interface"
 
-const BACKEND_MODE = process.env.NEXT_PUBLIC_BACKEND_MODE || "dummy"
+import { BACKEND_MODE } from "@/lib/config"
 
 let provider: DataProvider | null = null
 let providerPromise: Promise<DataProvider> | null = null
@@ -15,8 +15,9 @@ async function getProvider(): Promise<DataProvider> {
     providerPromise = (async () => {
         switch (BACKEND_MODE) {
             case "api":
-                const { ApiProvider } = await import("./apiProvider")
-                provider = new ApiProvider()
+                // Use the new modular API provider
+                const { apiProvider } = await import("./apiProvider/index")
+                provider = apiProvider
                 break
             case "supabase":
                 const { SupabaseProvider } = await import("./supabaseProvider")

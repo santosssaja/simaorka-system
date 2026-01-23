@@ -26,6 +26,8 @@ import type {
     WalletInfo,
     RoleCertificate,
     AttendanceStatus,
+    WalletState,
+    AuthLoginResponse,
 } from "../types"
 
 // Import mock data
@@ -50,19 +52,41 @@ import {
     mockNotifications,
     getLedgerByOrgId,
     getTransactionsByLedgerId,
+    // New domain imports
     mockDocuments,
+    getDocumentsByOrgId,
+    getDocumentById,
     mockVotes,
-    mockDiscussionThreads,
+    getVotesByOrgId,
+    getVoteById,
+    mockDiscussions,
+    getDiscussionsByOrgId,
+    getDiscussionById,
     mockDiscussionPosts,
+    getPostsByThreadId,
     mockChatThreads,
+    getChatThreadsByOrgId,
     mockChatMessages,
+    getMessagesByThreadId,
 } from "./data"
 
 // ============ Dummy Provider Implementation ============
 export class DummyProvider implements DataProvider {
     // Auth
     auth = {
-        async loginGoogle(): Promise<void> {
+        async loginGoogle(token?: string): Promise<void | AuthLoginResponse> {
+            if (token) {
+                // Simulate callback verification
+                if (typeof window !== "undefined") {
+                    localStorage.setItem("dummy_session", JSON.stringify({ user: mockUser }))
+                    document.cookie = "dummy_session=true; path=/"
+                }
+                return {
+                    access_token: "dummy_google_token",
+                    user: mockUser
+                }
+            }
+
             if (typeof window !== "undefined") {
                 localStorage.setItem("dummy_session", JSON.stringify({ user: mockUser }))
                 document.cookie = "dummy_session=true; path=/"
@@ -93,6 +117,26 @@ export class DummyProvider implements DataProvider {
                 document.cookie = "dummy_session=true; path=/"
             }
         },
+        async login(data: { email: string }): Promise<any> {
+            if (typeof window !== "undefined") {
+                localStorage.setItem("dummy_session", JSON.stringify({ user: mockUser }))
+                document.cookie = "dummy_session=true; path=/"
+            }
+            return {
+                access_token: "dummy_jwt_token",
+                user: mockUser
+            }
+        },
+        async register(data: { email: string }): Promise<any> {
+            if (typeof window !== "undefined") {
+                localStorage.setItem("dummy_session", JSON.stringify({ user: mockUser }))
+                document.cookie = "dummy_session=true; path=/"
+            }
+            return {
+                access_token: "dummy_jwt_token",
+                user: mockUser
+            }
+        },
         async logout(): Promise<void> {
             if (typeof window !== "undefined") {
                 localStorage.removeItem("dummy_session")
@@ -119,6 +163,28 @@ export class DummyProvider implements DataProvider {
         async updateProfile(data: Partial<StudentProfile>): Promise<StudentProfile> {
             Object.assign(mockProfile, data)
             return mockProfile
+        },
+        async getMyOrganizations(): Promise<Array<{
+            organization: Organization
+            role: string
+            position?: string
+            is_admin: boolean
+        }>> {
+            // Return organizations where user is a member
+            return [
+                {
+                    organization: mockOrganizations[0], // HMIF
+                    role: "member",
+                    position: "Anggota Divisi Tech",
+                    is_admin: false,
+                },
+                {
+                    organization: mockOrganizations[1], // BEM
+                    role: "admin",
+                    position: "Ketua",
+                    is_admin: true,
+                },
+            ]
         },
     }
 
@@ -399,10 +465,10 @@ export class DummyProvider implements DataProvider {
     // Discussions
     discussions = {
         async listThreads(orgId: string): Promise<DiscussionThread[]> {
-            return mockDiscussionThreads.filter((t) => t.organization_id === orgId)
+            return mockDiscussions.filter((t: DiscussionThread) => t.organization_id === orgId)
         },
         async getThread(_orgId: string, threadId: string): Promise<DiscussionThread | null> {
-            return mockDiscussionThreads.find((t) => t.id === threadId) || null
+            return mockDiscussions.find((t: DiscussionThread) => t.id === threadId) || null
         },
         async getPosts(_orgId: string, threadId: string): Promise<DiscussionPost[]> {
             return mockDiscussionPosts.filter((p) => p.thread_id === threadId)
@@ -497,6 +563,23 @@ export class DummyProvider implements DataProvider {
 
     // Web3
     web3 = {
+        connect: async (): Promise<WalletState> => {
+            console.log("[DummyProvider] Mock wallet connected")
+            return {
+                address: "0xDUMMY_ADDRESS_00000000000000000000000000",
+                chainId: "1337",
+                provider: null,
+                signer: null,
+            }
+        },
+        payDues: async (orgId: string, amount: string, ref: string): Promise<any> => {
+            console.log(`[DummyProvider] Mock payment of ${amount} ETH for org ${orgId} with ref ${ref}`)
+            return { hash: "0xDUMMY_TX_HASH" }
+        },
+        checkRole: async (address: string): Promise<boolean> => {
+            console.log(`[DummyProvider] Checking role for ${address}`)
+            return true // Allow all for dummy
+        },
         async getWalletNonce(): Promise<string> {
             return `Sign this message to verify: ${Date.now()}`
         },

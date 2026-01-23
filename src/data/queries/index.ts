@@ -13,10 +13,45 @@ export function useMe() {
     })
 }
 
+export function useForgotPassword() {
+    return useMutation({
+        mutationFn: (email: string) => dataProvider.auth.forgotPassword(email),
+    })
+}
+
 export function useMyProfile() {
     return useQuery({
         queryKey: ["me", "profile"],
         queryFn: () => dataProvider.me.getProfile(),
+    })
+}
+
+export function useMyOrganizations() {
+    return useQuery({
+        queryKey: ["me", "organizations"],
+        queryFn: () => dataProvider.me.getMyOrganizations(),
+    })
+}
+
+export function useUpdateProfile() {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: (data: Partial<import("../provider/types").StudentProfile>) => dataProvider.me.updateProfile(data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["me", "profile"] })
+            queryClient.invalidateQueries({ queryKey: ["me"] })
+        },
+    })
+}
+
+export function useUpdateAvatar() {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: (file: File) => dataProvider.me.updateAvatar(file),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["me", "profile"] })
+            queryClient.invalidateQueries({ queryKey: ["me"] })
+        },
     })
 }
 
@@ -272,6 +307,26 @@ export function useNotifications() {
         queryKey: ["notifications"],
         queryFn: () => dataProvider.notifications.list(),
         refetchInterval: 1000 * 60, // Refetch every minute
+    })
+}
+
+export function useMarkNotificationRead() {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: (id: string) => dataProvider.notifications.markRead(id),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["notifications"] })
+        },
+    })
+}
+
+export function useMarkAllNotificationsRead() {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: () => dataProvider.notifications.markAllRead(),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["notifications"] })
+        },
     })
 }
 

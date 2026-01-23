@@ -1,5 +1,6 @@
 // Provider Types - DTOs and Interfaces
 // This file defines the shape of data used across all providers
+import { ethers } from "ethers"
 
 // ============ User & Auth ============
 export interface User {
@@ -9,6 +10,62 @@ export interface User {
     avatar_url?: string
     role?: string // "superadmin" | "user"
     is_active: boolean
+}
+
+export interface AuthLoginRequest {
+    email: string
+    password: string
+}
+
+export interface AuthRegisterRequest {
+    email: string
+    password: string
+    full_name: string
+    nim?: string
+}
+
+export interface AuthLoginResponse {
+    access_token: string
+    refresh_token?: string
+    user: User
+}
+
+export interface GoogleLoginRequest {
+    token: string
+}
+
+export interface EmailPreferences {
+    announcements: boolean
+    events: boolean
+    news: boolean
+    discussions: boolean
+    marketing: boolean
+}
+
+// ============ API Client Types ============
+export interface ApiError {
+    success: false
+    error: {
+        code: string
+        message: string
+        details?: Record<string, unknown>
+    }
+}
+
+export interface PaginatedResponse<T> {
+    count: number
+    next: string | null
+    previous: string | null
+    results: T[]
+}
+
+export interface ListOrganizationsParams {
+    search?: string
+    category?: string
+    faculty?: string
+    openMember?: boolean
+    page?: number
+    pageSize?: number
 }
 
 export interface StudentProfile {
@@ -255,6 +312,13 @@ export interface Notification {
 }
 
 // ============ Web3 ============
+export interface WalletState {
+    address: string | null
+    chainId: string | null
+    provider: ethers.BrowserProvider | null
+    signer: ethers.JsonRpcSigner | null
+}
+
 export interface WalletInfo {
     address: string
     is_verified: boolean

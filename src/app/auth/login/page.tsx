@@ -12,7 +12,7 @@ import { Badge } from "@/components/shared/ui/badge"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState, Suspense } from "react"
-import { API_URL, BACKEND_TYPE } from "@/lib/config"
+import { BACKEND_MODE } from "@/lib/config"
 import { dataProvider } from "@/data/provider"
 import { User, Shield, GraduationCap } from "lucide-react"
 
@@ -32,7 +32,7 @@ function LoginForm() {
   const router = useRouter()
 
   const supabase = createClient()
-  const isDummy = BACKEND_TYPE === "dummy" || BACKEND_TYPE === "serverless-dummy"
+  const isDummy = BACKEND_MODE === "dummy"
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -40,16 +40,21 @@ function LoginForm() {
     setError(null)
 
     try {
-      if (BACKEND_TYPE === "serverless") {
+      if (BACKEND_MODE === "supabase") {
         const { error } = await supabase.auth.signInWithPassword({
           email,
           password,
         })
         if (error) throw error
       } else {
-        // Dummy or other modes - client side login with selected role
-        await dataProvider.auth.loginWithRole?.(selectedRole as "user" | "admin" | "superadmin") ||
-          await dataProvider.auth.loginGoogle()
+        // Dummy or API modes
+        if (isDummy) {
+          await dataProvider.auth.loginWithRole?.(selectedRole as "user" | "admin" | "superadmin")
+        } else {
+          // API Mode - Password login (not implemented in manual fallback before, assuming authApi.login)
+          // If API provider has login method, we call it
+          await dataProvider.auth.login({ email, password })
+        }
       }
 
       const loginCard = document.querySelector(".login-card")
@@ -72,26 +77,26 @@ function LoginForm() {
     setError(null)
 
     try {
-      if (BACKEND_TYPE === "server") {
-        window.location.href = `${API_URL}/auth/google`
+      if (BACKEND_MODE === "supabase") {
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider: "google",
+          options: {
+            redirectTo: `${window.location.origin}/auth/callback`,
+          },
+        })
+        if (error) throw error
         return
       }
+
+      // API or Dummy Mode
+      // For API, this triggers redirect. For Dummy, it mocks login.
+      await dataProvider.auth.loginGoogle()
 
       if (isDummy) {
-        await dataProvider.auth.loginWithRole?.(selectedRole as "user" | "admin" | "superadmin") ||
-          await dataProvider.auth.loginGoogle()
         router.push("/dashboard")
         router.refresh()
-        return
       }
 
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
-        },
-      })
-      if (error) throw error
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred")
       setIsGoogleLoading(false)
@@ -189,7 +194,15 @@ function LoginForm() {
                         />
                       </div>
                       <div className="grid gap-2">
-                        <Label htmlFor="password">Password</Label>
+                        <div className="flex items-center">
+                          <Label htmlFor="password">Password</Label>
+                          <Link
+                            href="/auth/forgot-password"
+                            className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
+                          >
+                            Lupa password?
+                          </Link>
+                        </div>
                         <Input
                           id="password"
                           type="password"

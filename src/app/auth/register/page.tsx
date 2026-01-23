@@ -9,8 +9,9 @@ import { Label } from "@/components/shared/ui/label"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState, Suspense } from "react"
-import { API_URL, BACKEND_TYPE } from "@/lib/config"
+import { BACKEND_MODE } from "@/lib/config"
 import { dataProvider } from "@/data/provider"
+import { RegisterRequest } from "@/data/provider/apiProvider/auth" // Need types if possible, or just implicit
 
 function SignUpForm() {
   const [email, setEmail] = useState("")
@@ -39,13 +40,26 @@ function SignUpForm() {
     }
 
     try {
-      if (BACKEND_TYPE === "serverless") {
+      if (BACKEND_MODE === "supabase") {
         // TODO: Implement Supabase signUp if needed, or redirect
         // For now, we reuse the pattern or throw unimplemented
         throw new Error("Supabase signup not fully implemented in this view")
       } else {
-        // Dummy mode
-        await dataProvider.auth.loginGoogle() // Simulate functionality
+        // Dummy or API mode
+        if (BACKEND_MODE === "api") {
+          // Call register API
+          // We need to match RegisterRequest interface
+          await dataProvider.auth.register({
+            email,
+            password,
+            full_name: fullName,
+            nim
+          })
+        } else {
+          // Dummy mode
+          // Simulate functionality
+          await dataProvider.auth.loginGoogle()
+        }
         router.push("/dashboard")
       }
     } catch (error: unknown) {
@@ -59,14 +73,20 @@ function SignUpForm() {
     setIsGoogleLoading(true)
     setError(null)
 
-    if (BACKEND_TYPE === "server") {
-      window.location.href = `${API_URL}/auth/google`
-      return
-    }
-
     try {
+      if (BACKEND_MODE === "supabase") {
+        // Supabase OAuth logic (handled in Login, reusing similar flow if desired)
+        // Or just redirect to Login for Google
+        window.location.href = "/auth/login"
+        return
+      }
+
+      // API or Dummy
       await dataProvider.auth.loginGoogle()
-      router.push("/dashboard")
+
+      if (BACKEND_MODE === "dummy") {
+        router.push("/dashboard")
+      }
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred")
       setIsGoogleLoading(false)

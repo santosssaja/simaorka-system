@@ -4,26 +4,20 @@ import { useState } from "react"
 import { Button } from "@/components/shared/ui/button"
 import { Badge } from "@/components/shared/ui/badge"
 import { Wallet, ShieldCheck, Loader2 } from "lucide-react"
-import { ethers } from "ethers"
+import { dataProvider } from "@/data/provider"
 
 export function Web3Status() {
     const [address, setAddress] = useState<string | null>(null)
     const [isConnecting, setIsConnecting] = useState(false)
 
     const connectWallet = async () => {
-        if (typeof (window as any).ethereum === 'undefined') {
-            alert("MetaMask not installed!")
-            return
-        }
-
         setIsConnecting(true)
         try {
-            const provider = new ethers.BrowserProvider((window as any).ethereum)
-            const signer = await provider.getSigner()
-            const addr = await signer.getAddress()
-            setAddress(addr)
+            const wallet = await dataProvider.web3.connect()
+            setAddress(wallet.address)
         } catch (e) {
             console.error(e)
+            // handle err if needed, e.g. toast
         } finally {
             setIsConnecting(false)
         }

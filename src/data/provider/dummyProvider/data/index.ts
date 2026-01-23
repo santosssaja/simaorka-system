@@ -9,4 +9,10 @@ export * from "./announcements"
 export * from "./news"
 export * from "./notifications"
 export * from "./finance"
-export * from "./other"
+// other.ts is obsolete - data moved to dedicated domain files
+export * from "./discussions"
+export * from "./chats"
+export * from "./documents"
+export * from "./votes"
+
+

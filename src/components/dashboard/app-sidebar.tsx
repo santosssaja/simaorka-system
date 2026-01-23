@@ -34,7 +34,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/shared/ui/dropdown-menu"
 // import { Backend } from "@/backend" // REMOVED
-import { BACKEND_TYPE } from "@/lib/config"
+import { BACKEND_MODE } from "@/lib/config"
 import { Badge } from "@/components/shared/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/shared/ui/avatar"
 import { cn } from "@/lib/utils"
@@ -62,8 +62,7 @@ export function AppSidebar({ isExpanded, setIsExpanded, user, notifications, cla
   const currentOrgSlug = orgSlugMatch ? orgSlugMatch[1] : null
 
   const handleSignOut = async () => {
-    const backendType = BACKEND_TYPE
-    if (backendType === "serverless") {
+    if (BACKEND_MODE === "supabase") {
       await supabase.auth.signOut()
     } else {
       await dataProvider.auth.logout()

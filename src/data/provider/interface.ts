@@ -25,15 +25,23 @@ import type {
     WalletInfo,
     RoleCertificate,
     AttendanceStatus,
+    AuthLoginRequest,
+    AuthRegisterRequest,
+    AuthLoginResponse,
+    WalletState,
 } from "./types"
+import { ethers } from "ethers"
 
 export interface DataProvider {
     // ============ Auth ============
     auth: {
-        loginGoogle(): Promise<void>
+        loginGoogle(token?: string): Promise<void | AuthLoginResponse>
         loginWithRole?(role: "user" | "admin" | "superadmin"): Promise<void>
+        login(data: AuthLoginRequest): Promise<AuthLoginResponse>
+        register(data: AuthRegisterRequest): Promise<AuthLoginResponse>
         logout(): Promise<void>
         getSession(): Promise<{ user: User } | null>
+        forgotPassword(email: string): Promise<{ message: string }>
     }
 
     // ============ Me ============
@@ -41,6 +49,13 @@ export interface DataProvider {
         get(): Promise<User | null>
         getProfile(): Promise<StudentProfile | null>
         updateProfile(data: Partial<StudentProfile>): Promise<StudentProfile>
+        updateAvatar(file: File): Promise<{ avatar_url: string }>
+        getMyOrganizations(): Promise<Array<{
+            organization: Organization
+            role: string
+            position?: string
+            is_admin: boolean
+        }>>
     }
 
     // ============ Public ============
@@ -173,6 +188,12 @@ export interface DataProvider {
 
     // ============ Web3 ============
     web3: {
+        // Client-side interactions
+        connect(): Promise<WalletState>
+        payDues(orgId: string, amount: string, ref: string, signer: ethers.JsonRpcSigner): Promise<any>
+        checkRole(address: string, signer: ethers.JsonRpcSigner | ethers.BrowserProvider): Promise<boolean>
+
+        // Server-side / Data interactions
         getWalletNonce(): Promise<string>
         verifyWallet(address: string, signature: string): Promise<WalletInfo>
         getMyWallet(): Promise<WalletInfo | null>

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/shared/ui/card"
 import { Button } from "@/components/shared/ui/button"
 import { Input } from "@/components/shared/ui/input"
@@ -9,61 +9,95 @@ import { Textarea } from "@/components/shared/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shared/ui/tabs"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/shared/ui/avatar"
 import { Badge } from "@/components/shared/ui/badge"
-import { useMe, useMyProfile } from "@/data/queries"
-import { dataProvider } from "@/data/provider"
+import { useMe, useMyProfile, useUpdateProfile, useUpdateAvatar } from "@/data/queries"
 import {
-    User, Mail, Phone, Camera, GraduationCap, Calendar, Building2,
-    Loader2, Save, Shield, Key, Bell, Palette
+    User, Mail, Camera, GraduationCap, X,
+    Loader2, Save, Shield, Key, Bell, Palette, Edit2
 } from "lucide-react"
-import Link from "next/link"
 
 export default function ProfilePage() {
     const { data: user, isLoading: userLoading } = useMe()
     const { data: profile, isLoading: profileLoading } = useMyProfile()
+    const updateProfileMutation = useUpdateProfile()
+    const updateAvatarMutation = useUpdateAvatar()
+    const fileInputRef = useRef<HTMLInputElement>(null)
 
+    const [isEditing, setIsEditing] = useState(false)
     const [fullName, setFullName] = useState("")
     const [nim, setNim] = useState("")
     const [faculty, setFaculty] = useState("")
     const [major, setMajor] = useState("")
     const [entryYear, setEntryYear] = useState("")
     const [bio, setBio] = useState("")
-    const [avatarUrl, setAvatarUrl] = useState("")
-    const [isSaving, setIsSaving] = useState(false)
+
+    // Derived state for saving
+    const isSaving = updateProfileMutation.isPending || updateAvatarMutation.isPending
     const [activeTab, setActiveTab] = useState("profile")
 
     useEffect(() => {
         if (profile) {
-            setFullName(profile.full_name || "")
+            setFullName(profile.full_name || user?.full_name || "")
             setNim(profile.nim || "")
             setFaculty(profile.faculty || "")
             setMajor(profile.major || "")
             setEntryYear(profile.entry_year?.toString() || "")
             setBio(profile.bio || "")
-            setAvatarUrl(profile.profile_photo_url || "")
         } else if (user) {
             setFullName(user.full_name || "")
-            setAvatarUrl(user.avatar_url || "")
         }
     }, [profile, user])
 
     const handleSave = async () => {
-        setIsSaving(true)
         try {
-            await dataProvider.me.updateProfile({
+            await updateProfileMutation.mutateAsync({
                 full_name: fullName,
                 nim,
                 faculty,
                 major,
                 entry_year: entryYear ? parseInt(entryYear) : undefined,
                 bio,
-                profile_photo_url: avatarUrl,
             })
+            setIsEditing(false)
             alert("Profil berhasil disimpan!")
         } catch (error) {
             console.error("Failed to save:", error)
             alert("Gagal menyimpan profil")
-        } finally {
-            setIsSaving(false)
+        }
+    }
+
+    const handleAvatarClick = () => {
+        fileInputRef.current?.click()
+    }
+
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0]
+        if (file) {
+            if (file.size > 5 * 1024 * 1024) {
+                alert("Ukuran file terlalu besar (maks 5MB)")
+                return
+            }
+            try {
+                await updateAvatarMutation.mutateAsync(file)
+                alert("Foto profil berhasil diperbarui!")
+            } catch (error) {
+                console.error("Upload failed", error)
+                alert("Gagal mengupload foto")
+            }
+        }
+    }
+
+    const handleCancel = () => {
+        setIsEditing(false)
+        // Reset form
+        if (profile) {
+            setFullName(profile.full_name || user?.full_name || "")
+            setNim(profile.nim || "")
+            setFaculty(profile.faculty || "")
+            setMajor(profile.major || "")
+            setEntryYear(profile.entry_year?.toString() || "")
+            setBio(profile.bio || "")
+        } else if (user) {
+            setFullName(user.full_name || "")
         }
     }
 
@@ -77,40 +111,85 @@ export default function ProfilePage() {
         )
     }
 
+    // Display values (fallback to empty dashes if not set)
+    const displayValue = (val: string | undefined | null) => val || "-"
+
     return (
         <div className="container max-w-4xl py-8 px-4">
             {/* Header */}
-            <div className="flex flex-col md:flex-row items-start md:items-center gap-6 mb-8">
-                <div className="relative">
-                    <Avatar className="h-24 w-24 ring-4 ring-background shadow-xl">
-                        <AvatarImage src={avatarUrl} />
-                        <AvatarFallback className="text-2xl">{fullName?.charAt(0) || "U"}</AvatarFallback>
+            <div className="flex flex-col md:flex-row items-center md:items-start gap-6 mb-8 relative">
+                <div className="relative group">
+                    <Avatar className="h-32 w-32 ring-4 ring-background shadow-xl">
+                        <AvatarImage src={profile?.profile_photo_url || user?.avatar_url} className="object-cover" />
+                        <AvatarFallback className="text-4xl">{fullName?.charAt(0) || "U"}</AvatarFallback>
                     </Avatar>
-                    <Button
-                        size="icon"
-                        variant="secondary"
-                        className="absolute bottom-0 right-0 rounded-full h-8 w-8"
+                    <div
+                        onClick={handleAvatarClick}
+                        className="absolute inset-0 bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
                     >
-                        <Camera className="h-4 w-4" />
-                    </Button>
+                        {updateAvatarMutation.isPending ? (
+                            <Loader2 className="h-8 w-8 text-white animate-spin" />
+                        ) : (
+                            <Camera className="h-8 w-8 text-white" />
+                        )}
+                    </div>
+                    <input
+                        type="file"
+                        ref={fileInputRef}
+                        className="hidden"
+                        accept="image/*"
+                        onChange={handleFileChange}
+                    />
                 </div>
-                <div className="flex-1">
-                    <h1 className="text-2xl font-bold">{fullName || "Pengguna"}</h1>
-                    <p className="text-muted-foreground">{user?.email}</p>
-                    <div className="flex items-center gap-2 mt-2">
+
+                <div className="flex-1 text-center md:text-left space-y-2">
+                    <div className="flex items-center justify-center md:justify-start gap-3">
+                        <h1 className="text-3xl font-bold">{fullName || "Pengguna"}</h1>
                         {user?.role === "superadmin" && (
                             <Badge variant="destructive">
                                 <Shield className="h-3 w-3 mr-1" />
                                 Super Admin
                             </Badge>
                         )}
-                        {nim && (
-                            <Badge variant="secondary">
-                                <GraduationCap className="h-3 w-3 mr-1" />
-                                {nim}
-                            </Badge>
-                        )}
                     </div>
+                    <p className="text-muted-foreground">{user?.email}</p>
+                    <p className="text-sm text-muted-foreground max-w-md mx-auto md:mx-0">
+                        {bio || "Belum ada bio."}
+                    </p>
+                </div>
+
+                <div className="absolute top-0 right-0 hidden md:block">
+                    {!isEditing ? (
+                        <Button onClick={() => setIsEditing(true)} variant="outline">
+                            <Edit2 className="h-4 w-4 mr-2" />
+                            Edit Profil
+                        </Button>
+                    ) : (
+                        <div className="flex gap-2">
+                            <Button onClick={handleCancel} variant="ghost" size="sm">
+                                <X className="h-4 w-4 mr-1" />
+                                Batal
+                            </Button>
+                            <Button onClick={handleSave} disabled={isSaving} size="sm">
+                                {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4 mr-1" />}
+                                Simpan
+                            </Button>
+                        </div>
+                    )}
+                </div>
+                {/* Mobile Edit Button */}
+                <div className="w-full md:hidden flex justify-center mt-4">
+                    {!isEditing ? (
+                        <Button onClick={() => setIsEditing(true)} variant="outline" className="w-full">
+                            <Edit2 className="h-4 w-4 mr-2" />
+                            Edit Profil
+                        </Button>
+                    ) : (
+                        <div className="flex gap-2 w-full">
+                            <Button onClick={handleCancel} variant="ghost" className="flex-1">Batal</Button>
+                            <Button onClick={handleSave} disabled={isSaving} className="flex-1">Simpan</Button>
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -134,34 +213,30 @@ export default function ProfilePage() {
                         <CardContent className="space-y-4">
                             <div className="grid gap-4 md:grid-cols-2">
                                 <div className="space-y-2">
-                                    <Label htmlFor="fullName">Nama Lengkap</Label>
-                                    <Input
-                                        id="fullName"
-                                        value={fullName}
-                                        onChange={(e) => setFullName(e.target.value)}
-                                        placeholder="Nama lengkap"
-                                    />
+                                    <Label>Nama Lengkap</Label>
+                                    {isEditing ? (
+                                        <Input
+                                            value={fullName}
+                                            onChange={(e) => setFullName(e.target.value)}
+                                            placeholder="Nama lengkap"
+                                        />
+                                    ) : (
+                                        <div className="p-2 bg-muted/30 rounded-md text-sm">{displayValue(fullName)}</div>
+                                    )}
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="avatarUrl">URL Foto Profil</Label>
-                                    <Input
-                                        id="avatarUrl"
-                                        type="url"
-                                        value={avatarUrl}
-                                        onChange={(e) => setAvatarUrl(e.target.value)}
-                                        placeholder="https://..."
-                                    />
+                                    <Label>Bio</Label>
+                                    {isEditing ? (
+                                        <Textarea
+                                            value={bio}
+                                            onChange={(e) => setBio(e.target.value)}
+                                            placeholder="Ceritakan tentang dirimu..."
+                                            rows={2}
+                                        />
+                                    ) : (
+                                        <div className="p-2 bg-muted/30 rounded-md text-sm min-h-[60px]">{displayValue(bio)}</div>
+                                    )}
                                 </div>
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="bio">Bio</Label>
-                                <Textarea
-                                    id="bio"
-                                    value={bio}
-                                    onChange={(e) => setBio(e.target.value)}
-                                    placeholder="Ceritakan tentang dirimu..."
-                                    rows={3}
-                                />
                             </div>
                         </CardContent>
                     </Card>
@@ -176,45 +251,53 @@ export default function ProfilePage() {
                         <CardContent className="space-y-4">
                             <div className="grid gap-4 md:grid-cols-2">
                                 <div className="space-y-2">
-                                    <Label htmlFor="nim">NIM</Label>
-                                    <Input
-                                        id="nim"
-                                        value={nim}
-                                        onChange={(e) => setNim(e.target.value)}
-                                        placeholder="1234567890"
-                                    />
+                                    <Label>NIM</Label>
+                                    {isEditing ? (
+                                        <Input
+                                            value={nim}
+                                            onChange={(e) => setNim(e.target.value)}
+                                            placeholder="NIM"
+                                        />
+                                    ) : (
+                                        <div className="p-2 bg-muted/30 rounded-md text-sm">{displayValue(nim)}</div>
+                                    )}
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="entryYear">Tahun Masuk</Label>
-                                    <Input
-                                        id="entryYear"
-                                        type="number"
-                                        min="2000"
-                                        max="2030"
-                                        value={entryYear}
-                                        onChange={(e) => setEntryYear(e.target.value)}
-                                        placeholder="2023"
-                                    />
-                                </div>
-                            </div>
-                            <div className="grid gap-4 md:grid-cols-2">
-                                <div className="space-y-2">
-                                    <Label htmlFor="faculty">Fakultas</Label>
-                                    <Input
-                                        id="faculty"
-                                        value={faculty}
-                                        onChange={(e) => setFaculty(e.target.value)}
-                                        placeholder="Fakultas Teknik"
-                                    />
+                                    <Label>Tahun Masuk</Label>
+                                    {isEditing ? (
+                                        <Input
+                                            type="number"
+                                            value={entryYear}
+                                            onChange={(e) => setEntryYear(e.target.value)}
+                                            placeholder="Tahun Masuk"
+                                        />
+                                    ) : (
+                                        <div className="p-2 bg-muted/30 rounded-md text-sm">{displayValue(entryYear)}</div>
+                                    )}
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="major">Program Studi</Label>
-                                    <Input
-                                        id="major"
-                                        value={major}
-                                        onChange={(e) => setMajor(e.target.value)}
-                                        placeholder="Teknik Informatika"
-                                    />
+                                    <Label>Fakultas</Label>
+                                    {isEditing ? (
+                                        <Input
+                                            value={faculty}
+                                            onChange={(e) => setFaculty(e.target.value)}
+                                            placeholder="Fakultas"
+                                        />
+                                    ) : (
+                                        <div className="p-2 bg-muted/30 rounded-md text-sm">{displayValue(faculty)}</div>
+                                    )}
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>Program Studi</Label>
+                                    {isEditing ? (
+                                        <Input
+                                            value={major}
+                                            onChange={(e) => setMajor(e.target.value)}
+                                            placeholder="Program Studi"
+                                        />
+                                    ) : (
+                                        <div className="p-2 bg-muted/30 rounded-md text-sm">{displayValue(major)}</div>
+                                    )}
                                 </div>
                             </div>
                         </CardContent>
@@ -298,23 +381,6 @@ export default function ProfilePage() {
                     </Card>
                 </TabsContent>
             </Tabs>
-
-            {/* Save Button */}
-            <div className="flex justify-end mt-8">
-                <Button onClick={handleSave} disabled={isSaving} size="lg">
-                    {isSaving ? (
-                        <>
-                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                            Menyimpan...
-                        </>
-                    ) : (
-                        <>
-                            <Save className="h-4 w-4 mr-2" />
-                            Simpan Profil
-                        </>
-                    )}
-                </Button>
-            </div>
         </div>
     )
 }

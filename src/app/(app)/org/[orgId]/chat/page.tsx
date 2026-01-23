@@ -1,25 +1,25 @@
 "use client"
 
 import { use, useState } from "react"
-import { Card, CardContent } from "@/components/shared/ui/card"
+import { Card } from "@/components/shared/ui/card"
 import { Button } from "@/components/shared/ui/button"
-import { Avatar, AvatarFallback } from "@/components/shared/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/shared/ui/avatar"
 import { Input } from "@/components/shared/ui/input"
-import { useChatMessages } from "@/data/queries"
+import { useChatThreads, useChatMessages } from "@/data/queries"
+import type { ChatThread, ChatMessage } from "@/data/provider/types"
 import { MessageCircle, Send, Loader2, Plus } from "lucide-react"
-
-// Mock chat threads for now
-const mockThreads = [
-    { id: "chat-1", name: "Umum", unread: 2 },
-    { id: "chat-2", name: "Pengurus", unread: 0 },
-    { id: "chat-3", name: "Panitia Event", unread: 5 },
-]
 
 export default function ChatPage({ params }: { params: Promise<{ orgId: string }> }) {
     const { orgId } = use(params)
-    const [selectedThread, setSelectedThread] = useState("chat-1")
+    const { data: threads = [], isLoading: threadsLoading } = useChatThreads(orgId)
+    const [selectedThread, setSelectedThread] = useState<string>("")
     const [message, setMessage] = useState("")
-    const { data: messages = [], isLoading } = useChatMessages(selectedThread)
+
+    // Auto-select first thread when threads load
+    const activeThreadId = selectedThread || threads[0]?.id || ""
+    const { data: messages = [], isLoading: messagesLoading } = useChatMessages(activeThreadId)
+
+    const selectedThreadData = threads.find((t) => t.id === activeThreadId)
 
     const handleSend = () => {
         if (!message.trim()) return
@@ -36,27 +36,38 @@ export default function ChatPage({ params }: { params: Promise<{ orgId: string }
                     <h2 className="font-semibold">Chat</h2>
                 </div>
                 <div className="flex-1 overflow-y-auto">
-                    {mockThreads.map(thread => (
-                        <button
-                            key={thread.id}
-                            onClick={() => setSelectedThread(thread.id)}
-                            className={`w-full p-3 text-left hover:bg-muted/50 transition-colors flex items-center gap-3 ${selectedThread === thread.id ? "bg-muted" : ""
-                                }`}
-                        >
-                            <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                                <MessageCircle className="h-5 w-5 text-primary" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                                <p className="font-medium truncate">{thread.name}</p>
-                                <p className="text-xs text-muted-foreground">Click to open</p>
-                            </div>
-                            {thread.unread > 0 && (
-                                <span className="h-5 w-5 rounded-full bg-primary text-white text-xs flex items-center justify-center">
-                                    {thread.unread}
-                                </span>
-                            )}
-                        </button>
-                    ))}
+                    {threadsLoading ? (
+                        <div className="flex justify-center py-8">
+                            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                        </div>
+                    ) : threads.length === 0 ? (
+                        <div className="p-4 text-center text-muted-foreground text-sm">
+                            Belum ada chat.
+                        </div>
+                    ) : (
+                        threads.map((thread: ChatThread) => (
+                            <button
+                                key={thread.id}
+                                onClick={() => setSelectedThread(thread.id)}
+                                className={`w-full p-3 text-left hover:bg-muted/50 transition-colors flex items-center gap-3 ${activeThreadId === thread.id ? "bg-muted" : ""
+                                    }`}
+                            >
+                                <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                                    <MessageCircle className="h-5 w-5 text-primary" />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <p className="font-medium truncate">
+                                        {thread.name || thread.participants?.map(p => p.name).join(", ") || "Chat"}
+                                    </p>
+                                    {thread.last_message && (
+                                        <p className="text-xs text-muted-foreground truncate">
+                                            {thread.last_message.content}
+                                        </p>
+                                    )}
+                                </div>
+                            </button>
+                        ))
+                    )}
                 </div>
                 <div className="p-4 border-t">
                     <Button variant="outline" className="w-full" size="sm">
@@ -71,13 +82,15 @@ export default function ChatPage({ params }: { params: Promise<{ orgId: string }
                 {/* Chat Header */}
                 <div className="p-4 border-b bg-background">
                     <h3 className="font-semibold">
-                        {mockThreads.find(t => t.id === selectedThread)?.name || "Chat"}
+                        {selectedThreadData?.name ||
+                            selectedThreadData?.participants?.map(p => p.name).join(", ") ||
+                            "Pilih Chat"}
                     </h3>
                 </div>
 
                 {/* Messages */}
                 <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                    {isLoading ? (
+                    {messagesLoading ? (
                         <div className="flex justify-center py-12">
                             <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                         </div>
@@ -88,16 +101,21 @@ export default function ChatPage({ params }: { params: Promise<{ orgId: string }
                             <p className="text-sm">Kirim pesan pertama untuk memulai chat.</p>
                         </div>
                     ) : (
-                        messages.map((msg: any) => (
+                        messages.map((msg: ChatMessage) => (
                             <div key={msg.id} className="flex gap-3">
                                 <Avatar className="h-8 w-8">
-                                    <AvatarFallback className="text-xs">U</AvatarFallback>
+                                    <AvatarFallback className="text-xs">
+                                        {msg.sender_name?.charAt(0) || "U"}
+                                    </AvatarFallback>
                                 </Avatar>
                                 <div className="flex-1">
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-medium text-sm">{msg.sender_name}</span>
+                                        <span className="text-xs text-muted-foreground">
+                                            {new Date(msg.created_at).toLocaleTimeString()}
+                                        </span>
+                                    </div>
                                     <p className="text-sm">{msg.content}</p>
-                                    <p className="text-xs text-muted-foreground mt-1">
-                                        {new Date(msg.created_at).toLocaleTimeString()}
-                                    </p>
                                 </div>
                             </div>
                         ))

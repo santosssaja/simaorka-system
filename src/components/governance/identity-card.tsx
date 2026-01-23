@@ -4,8 +4,7 @@ import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/shared/ui/card"
 import { Button } from "@/components/shared/ui/button"
 import { CheckCircle, Lock, Wallet, Loader2 } from "lucide-react"
-import { connectWallet } from "@/web3/wallet"
-import { checkRoleConfig } from "@/web3/simaorka-role"
+import { dataProvider } from "@/data/provider"
 
 export function IdentityCard() {
     const [status, setStatus] = useState<'unchecked' | 'loading' | 'connected' | 'verified' | 'failed'>('unchecked')
@@ -15,16 +14,22 @@ export function IdentityCard() {
     const handleConnect = async () => {
         setStatus('loading')
         try {
-            const wallet = await connectWallet()
+            const wallet = await dataProvider.web3.connect()
             if (wallet.address) {
                 setAddress(wallet.address)
                 setStatus('connected')
 
                 // Check Role
-                if (wallet.provider) {
-                    const has = await checkRoleConfig(wallet.provider, wallet.address)
-                    setHasRole(has)
-                    setStatus(has ? 'verified' : 'connected') // If has role, verified. If not, just connected.
+                // checkRole signature: (address, signer)
+                // Note: old checkRole used (provider, address). New uses (address, signerOrProvider).
+                if (wallet.provider || wallet.signer) {
+                    // Use provider or signer.
+                    const signerOrProvider = wallet.signer || wallet.provider
+                    if (signerOrProvider) {
+                        const has = await dataProvider.web3.checkRole(wallet.address, signerOrProvider)
+                        setHasRole(has)
+                        setStatus(has ? 'verified' : 'connected')
+                    }
                 }
             }
         } catch (e) {

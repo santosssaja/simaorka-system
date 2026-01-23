@@ -6,34 +6,15 @@ import { Button } from "@/components/shared/ui/button"
 import { Badge } from "@/components/shared/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/shared/ui/avatar"
 import { PageHeader } from "@/components/layout/PageHeader"
-import { Bell, Calendar, ChevronRight, Plus, Building2 } from "lucide-react"
-import { useMe, useDashboardSummary, useNotifications, useGlobalEvents } from "@/data/queries"
+import { Bell, Calendar, ChevronRight, Plus, Building2, Loader2 } from "lucide-react"
+import { useMe, useMyOrganizations, useNotifications, useGlobalEvents } from "@/data/queries"
 import { format } from "date-fns"
 import { id as idLocale } from "date-fns/locale"
 import type { Notification as NotificationType, Event } from "@/data/provider/types"
 
-// Mock organizations for now (until we add proper hook)
-const mockMyOrgs = [
-    {
-        id: "org-1",
-        slug: "himti",
-        name: "HIMTI",
-        description: "Himpunan Mahasiswa Teknologi Informasi",
-        role: "Anggota",
-        isAdmin: false,
-    },
-    {
-        id: "org-2",
-        slug: "bem",
-        name: "BEM Fakultas",
-        description: "Badan Eksekutif Mahasiswa Fakultas Teknik",
-        role: "Ketua",
-        isAdmin: true,
-    },
-]
-
 export default function DashboardPage() {
     const { data: user, isLoading: userLoading } = useMe()
+    const { data: myOrgs = [], isLoading: orgsLoading } = useMyOrganizations()
     const { data: notifications = [] } = useNotifications()
     const { data: events = [] } = useGlobalEvents()
 
@@ -80,46 +61,54 @@ export default function DashboardPage() {
                                 Lihat Semua
                             </Link>
                         </div>
-                        <div className="grid sm:grid-cols-2 gap-4">
-                            {mockMyOrgs.map(org => (
-                                <Card key={org.id} className="group hover:shadow-lg transition-shadow">
-                                    <CardHeader className="flex flex-row items-center gap-4 pb-2">
-                                        <Avatar className="h-12 w-12 border">
-                                            <AvatarFallback className="bg-primary/10 text-primary font-bold">
-                                                {org.name.charAt(0)}
-                                            </AvatarFallback>
-                                        </Avatar>
-                                        <div className="overflow-hidden flex-1">
-                                            <CardTitle className="text-base truncate">{org.name}</CardTitle>
-                                            <div className="flex gap-2 mt-1">
-                                                <Badge variant="secondary" className="text-xs">{org.role}</Badge>
-                                                {org.isAdmin && <Badge className="text-xs">Admin</Badge>}
+                        {orgsLoading ? (
+                            <div className="flex justify-center py-8">
+                                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                            </div>
+                        ) : myOrgs.length === 0 ? (
+                            <Card className="p-8 text-center">
+                                <Building2 className="h-12 w-12 text-muted-foreground/50 mx-auto mb-4" />
+                                <p className="text-muted-foreground mb-4">Kamu belum bergabung dengan organisasi manapun.</p>
+                                <Button asChild>
+                                    <Link href="/explore">Temukan Organisasi</Link>
+                                </Button>
+                            </Card>
+                        ) : (
+                            <div className="grid sm:grid-cols-2 gap-4">
+                                {myOrgs.map((membership) => (
+                                    <Card key={membership.organization.id} className="group hover:shadow-lg transition-shadow">
+                                        <CardHeader className="flex flex-row items-center gap-4 pb-2">
+                                            <Avatar className="h-12 w-12 border">
+                                                {membership.organization.logo_url && (
+                                                    <AvatarImage src={membership.organization.logo_url} />
+                                                )}
+                                                <AvatarFallback className="bg-primary/10 text-primary font-bold">
+                                                    {membership.organization.name.charAt(0)}
+                                                </AvatarFallback>
+                                            </Avatar>
+                                            <div className="overflow-hidden flex-1">
+                                                <CardTitle className="text-base truncate">{membership.organization.name}</CardTitle>
+                                                <div className="flex gap-2 mt-1">
+                                                    <Badge variant="secondary" className="text-xs">{membership.position || membership.role}</Badge>
+                                                    {membership.is_admin && <Badge className="text-xs">Admin</Badge>}
+                                                </div>
                                             </div>
-                                        </div>
-                                    </CardHeader>
-                                    <CardContent className="text-sm text-muted-foreground py-2 line-clamp-2">
-                                        {org.description}
-                                    </CardContent>
-                                    <CardFooter className="pt-2">
-                                        <Button size="sm" variant="outline" className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors" asChild>
-                                            <Link href={`/org/${org.slug}/dashboard`}>
-                                                Masuk Dashboard
-                                                <ChevronRight className="h-4 w-4 ml-auto" />
-                                            </Link>
-                                        </Button>
-                                    </CardFooter>
-                                </Card>
-                            ))}
-                            {mockMyOrgs.length === 0 && (
-                                <Card className="col-span-full p-8 text-center">
-                                    <Building2 className="h-12 w-12 text-muted-foreground/50 mx-auto mb-4" />
-                                    <p className="text-muted-foreground mb-4">Kamu belum bergabung dengan organisasi manapun.</p>
-                                    <Button asChild>
-                                        <Link href="/explore">Temukan Organisasi</Link>
-                                    </Button>
-                                </Card>
-                            )}
-                        </div>
+                                        </CardHeader>
+                                        <CardContent className="text-sm text-muted-foreground py-2 line-clamp-2">
+                                            {membership.organization.description}
+                                        </CardContent>
+                                        <CardFooter className="pt-2">
+                                            <Button size="sm" variant="outline" className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors" asChild>
+                                                <Link href={`/org/${membership.organization.slug}/dashboard`}>
+                                                    Masuk Dashboard
+                                                    <ChevronRight className="h-4 w-4 ml-auto" />
+                                                </Link>
+                                            </Button>
+                                        </CardFooter>
+                                    </Card>
+                                ))}
+                            </div>
+                        )}
                     </section>
 
                     {/* Upcoming Events */}
@@ -226,7 +215,7 @@ export default function DashboardPage() {
                                 Punya ide organisasi baru? Ajukan sekarang dan mulai membangun komunitas!
                             </p>
                             <Button size="sm" variant="secondary" className="w-full" asChild>
-                                <Link href="/org-request">Ajukan Sekarang</Link>
+                                <Link href="/register-org">Ajukan Sekarang</Link>
                             </Button>
                         </CardContent>
                     </Card>

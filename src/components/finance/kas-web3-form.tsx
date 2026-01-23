@@ -6,9 +6,7 @@ import { Button } from "@/components/shared/ui/button"
 import { Input } from "@/components/shared/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/shared/ui/card"
 import { Loader2, ExternalLink } from "lucide-react"
-import { connectWallet } from "@/web3/wallet"
-import { payDues } from "@/web3/simaorka-dues"
-import { createClient } from "@/lib/supabase/client"
+import { dataProvider } from "@/data/provider"
 
 interface KasWeb3FormProps {
     orgId: string // UUID
@@ -21,7 +19,6 @@ export function KasWeb3Form({ orgId, organizationName }: KasWeb3FormProps) {
     const [loading, setLoading] = useState(false)
     const [txHash, setTxHash] = useState<string | null>(null)
     const { toast } = useToast()
-    const supabase = createClient()
 
     const handlePay = async () => {
         if (!amount || isNaN(Number(amount))) {
@@ -34,9 +31,9 @@ export function KasWeb3Form({ orgId, organizationName }: KasWeb3FormProps) {
 
         try {
             // 1. Connect Wallet
-            const { signer, address } = await connectWallet()
+            const wallet = await dataProvider.web3.connect()
 
-            if (!signer) {
+            if (!wallet.signer) {
                 toast({ title: "Error", description: "Gagal menghubungkan wallet. Pastikan MetaMask terinstall.", variant: "destructive" })
                 return
             }
@@ -44,7 +41,7 @@ export function KasWeb3Form({ orgId, organizationName }: KasWeb3FormProps) {
             // 2. Execute Transaction
             // Ref string for backend matching: "web3-dues-{timestamp}"
             const ref = `web3-dues-${Date.now()}`
-            const tx = await payDues(signer, orgId, amount, ref)
+            const tx = await dataProvider.web3.payDues(orgId, amount, ref, wallet.signer)
 
             toast({ title: "Transaksi Terkirim", description: "Menunggu konfirmasi blockchain..." })
 
