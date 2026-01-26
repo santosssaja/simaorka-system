@@ -46,10 +46,31 @@ export const adminApi = {
     /**
      * List organization requests
      */
-    async listOrgRequests(): Promise<OrgRequest[]> {
+    async listOrgRequests(params?: {
+        page?: number
+        page_size?: number
+        status?: string
+    }): Promise<OrgRequest[]> {
+        const queryParams = new URLSearchParams()
+        if (params?.page) queryParams.set("page", params.page.toString())
+        if (params?.page_size) queryParams.set("page_size", params.page_size.toString())
+
+        // Map pending to submitted if backend uses submitted
+        if (params?.status) {
+            // If frontend queries "pending", we might need to send "submitted" 
+            // or just let frontend handle the mapping.
+            // For now, let's pass it through, but the page.tsx uses "pending".
+            queryParams.set("status", params.status === "pending" ? "submitted" : params.status)
+        }
+
         const response = await apiCall(
-            apiClient.get<PaginatedResponse<OrgRequest>>("/admin/org-requests/")
+            apiClient.get<PaginatedResponse<OrgRequest>>(`/admin/org-requests/?${queryParams.toString()}`)
         )
+
+        // Handle both response formats
+        if (response && Array.isArray(response.data)) {
+            return response.data;
+        }
         if (response && Array.isArray(response.results)) {
             return response.results
         }

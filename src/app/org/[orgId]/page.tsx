@@ -22,7 +22,23 @@ import {
     Clock,
     Shield,
     CheckCircle,
+    Banknote,
+    Loader2,
 } from "lucide-react"
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/shared/ui/dialog"
+import { Textarea } from "@/components/shared/ui/textarea"
+import { Label } from "@/components/shared/ui/label"
+import { useMe, useApplyOrganization, useMyApplicationStatus } from "@/data/queries"
+import { useRouter } from "next/navigation"
+import { useToast } from "@/components/shared/ui/use-toast"
 import { format } from "date-fns"
 import { id } from "date-fns/locale"
 
@@ -31,6 +47,43 @@ export default function OrgDetailPage({ params }: { params: Promise<{ orgId: str
     const { data: org, isLoading } = useOrganization(orgId)
     const { data: members = [] } = useOrganizationMembers(orgId)
     const { data: events = [] } = useOrganizationEvents(orgId)
+
+    // Application logic state
+    const [isJoinDialogOpen, setIsJoinDialogOpen] = useState(false)
+    const [joinNote, setJoinNote] = useState("")
+    const { data: user } = useMe()
+    const router = useRouter()
+    const { toast } = useToast()
+    const { mutate: applyOrg, isPending: isApplying } = useApplyOrganization()
+    const { data: myApplication } = useMyApplicationStatus(orgId)
+
+    const handleJoinClick = () => {
+        if (!user) {
+            router.push(`/auth/login?next=/org/${orgId}`)
+            return
+        }
+        setIsJoinDialogOpen(true)
+    }
+
+    const handleApply = () => {
+        applyOrg({ slug: orgId, note: joinNote }, {
+            onSuccess: () => {
+                setIsJoinDialogOpen(false)
+                toast({
+                    title: "Berhasil mendaftar",
+                    description: "Pendaftaran Anda telah dikirim dan menunggu persetujuan.",
+                })
+                setJoinNote("")
+            },
+            onError: (error) => {
+                toast({
+                    title: "Gagal mendaftar",
+                    description: "Terjadi kesalahan saat mengirim pendaftaran.",
+                    variant: "destructive",
+                })
+            }
+        })
+    }
 
     if (isLoading) {
         return (
@@ -68,7 +121,7 @@ export default function OrgDetailPage({ params }: { params: Promise<{ orgId: str
 
             {/* Hero Banner */}
             <div className="relative h-48 md:h-64 bg-gradient-to-br from-primary/30 via-purple-500/20 to-pink-500/20">
-                <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10" />
+                <div className="absolute inset-0 bg-black/5" />
             </div>
 
             <div className="container px-4 md:px-6 -mt-16 relative z-10 pb-12">
@@ -84,7 +137,7 @@ export default function OrgDetailPage({ params }: { params: Promise<{ orgId: str
                         <div className="flex-1 space-y-4">
                             <div className="flex flex-wrap items-center gap-3">
                                 <h1 className="text-2xl md:text-3xl font-bold">{org.name}</h1>
-                                {org.is_open_member && (
+                                {org.open_member && (
                                     <Badge className="bg-green-500 hover:bg-green-500">
                                         <Users className="w-3 h-3 mr-1" />
                                         Buka Pendaftaran
@@ -94,6 +147,12 @@ export default function OrgDetailPage({ params }: { params: Promise<{ orgId: str
                                     <Badge variant="secondary">Privat</Badge>
                                 ) : (
                                     <Badge variant="outline">Publik</Badge>
+                                )}
+                                {org.finance_transparency === 'public' && (
+                                    <Badge variant="outline" className="border-blue-200 text-blue-700 bg-blue-50">
+                                        <Banknote className="w-3 h-3 mr-1" />
+                                        Transparan
+                                    </Badge>
                                 )}
                             </div>
 
@@ -117,13 +176,48 @@ export default function OrgDetailPage({ params }: { params: Promise<{ orgId: str
 
                         {/* CTA */}
                         <div className="flex gap-3 flex-shrink-0">
-                            {org.is_open_member ? (
-                                <Button size="lg" asChild>
-                                    <Link href={`/auth/login?next=/org/${orgId}`}>
-                                        Daftar Sekarang
-                                        <ChevronRight className="ml-2 h-4 w-4" />
-                                    </Link>
-                                </Button>
+                            {org.open_member ? (
+                                <>
+                                    <Dialog open={isJoinDialogOpen} onOpenChange={setIsJoinDialogOpen}>
+                                        <DialogContent>
+                                            <DialogHeader>
+                                                <DialogTitle>Daftar ke {org.name}</DialogTitle>
+                                                <DialogDescription>
+                                                    Jelaskan motivasi Anda bergabung dengan organisasi ini.
+                                                </DialogDescription>
+                                            </DialogHeader>
+                                            <div className="space-y-4 py-4">
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="note">Motivasi / Catatan (Opsional)</Label>
+                                                    <Textarea
+                                                        id="note"
+                                                        placeholder="Saya ingin bergabung karena..."
+                                                        value={joinNote}
+                                                        onChange={(e) => setJoinNote(e.target.value)}
+                                                    />
+                                                </div>
+                                            </div>
+                                            <DialogFooter>
+                                                <Button variant="ghost" onClick={() => setIsJoinDialogOpen(false)}>Batal</Button>
+                                                <Button onClick={handleApply} disabled={isApplying}>
+                                                    {isApplying && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                                    Kirim Pendaftaran
+                                                </Button>
+                                            </DialogFooter>
+                                        </DialogContent>
+                                    </Dialog>
+
+                                    {myApplication ? (
+                                        <Button size="lg" variant="outline" disabled>
+                                            {myApplication.status === 'pending' ? 'Menunggu Persetujuan' : 'Sudah Mendaftar'}
+                                        </Button>
+                                    ) : (
+                                        <Button size="lg" onClick={handleJoinClick}>
+                                            Daftar Sekarang
+                                            <ChevronRight className="ml-2 h-4 w-4" />
+                                        </Button>
+                                    )}
+                                </>
                             ) : (
                                 <Button size="lg" variant="secondary" disabled>
                                     Pendaftaran Ditutup

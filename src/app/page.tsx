@@ -355,7 +355,7 @@ export default function LandingPage() {
 
         {/* CTA Section */}
         <FullscreenSection id="cta" background="dark">
-          <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10 pointer-events-none" />
+          <div className="absolute inset-0 bg-black/40 pointer-events-none" />
           <div className="container relative px-4 md:px-6 text-center py-12">
             <div className="max-w-3xl mx-auto space-y-8">
               <AnimatedItem>

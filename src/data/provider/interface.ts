@@ -205,10 +205,31 @@ export interface DataProvider {
     // ============ Admin ============
     admin: {
         listOrgs(): Promise<Organization[]>
-        listOrgRequests(): Promise<OrgRequest[]>
+        listOrgRequests(params?: {
+            page?: number
+            page_size?: number
+            status?: string
+        }): Promise<OrgRequest[]>
         approveOrgRequest(id: string): Promise<void>
         rejectOrgRequest(id: string, reason?: string): Promise<void>
         getStats(): Promise<{ orgs: number; users: number; events: number }>
         getAuditLogs(params?: { action?: string; entity?: string }): Promise<AuditLog[]>
+    }
+
+    // ============ Organizations ============
+    organizations: {
+        apply(slug: string, note?: string): Promise<void>
+    }
+
+    // ============ Org Requests ============
+    orgRequests: {
+        create(data: {
+            proposed_name: string
+            proposed_slug: string
+            proposed_description: string
+            requester_name: string
+            requester_email: string
+            requester_phone: string
+        }): Promise<void>
     }
 }

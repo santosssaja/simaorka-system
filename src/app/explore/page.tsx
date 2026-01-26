@@ -167,8 +167,8 @@ export default function ExplorePage() {
                                             "h-28 bg-gradient-to-br relative",
                                             gradients[index % gradients.length]
                                         )}>
-                                            <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-20" />
-                                            {org.is_open_member && (
+                                            <div className="absolute inset-0 bg-black/5" />
+                                            {org.open_member && (
                                                 <Badge className="absolute top-3 right-3 bg-green-500 hover:bg-green-500 shadow-lg">
                                                     <Users className="h-3 w-3 mr-1" />
                                                     Buka Pendaftaran

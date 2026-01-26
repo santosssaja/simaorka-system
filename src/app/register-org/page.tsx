@@ -7,19 +7,11 @@ import { Button } from "@/components/shared/ui/button"
 import { Input } from "@/components/shared/ui/input"
 import { Label } from "@/components/shared/ui/label"
 import { Textarea } from "@/components/shared/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/shared/ui/select"
-import { RichTextEditor } from "@/components/shared/rich-text-editor"
 import { TopNav } from "@/components/layout/TopNav"
 import { Footer } from "@/components/landing/footer"
-import { Building2, ArrowLeft, Loader2, Users, BookOpen, Target, CheckCircle2 } from "lucide-react"
+import { Building2, ArrowLeft, Loader2, Users, CheckCircle2 } from "lucide-react"
 import Link from "next/link"
-
-const categories = [
-    { value: "Himpunan", label: "Himpunan Mahasiswa" },
-    { value: "UKM", label: "Unit Kegiatan Mahasiswa (UKM)" },
-    { value: "BEM", label: "Badan Eksekutif Mahasiswa (BEM)" },
-    { value: "Komunitas", label: "Komunitas" },
-]
+import { dataProvider } from "@/data/provider"
 
 function RegisterOrgForm() {
     const router = useRouter()
@@ -28,12 +20,10 @@ function RegisterOrgForm() {
 
     const [name, setName] = useState("")
     const [slug, setSlug] = useState("")
-    const [category, setCategory] = useState("")
     const [description, setDescription] = useState("")
-    const [vision, setVision] = useState("")
-    const [mission, setMission] = useState("")
     const [contactEmail, setContactEmail] = useState("")
     const [contactPhone, setContactPhone] = useState("")
+    const [requesterName, setRequesterName] = useState("")
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [isSuccess, setIsSuccess] = useState(false)
     const [autoSlug, setAutoSlug] = useState(true)
@@ -62,15 +52,22 @@ function RegisterOrgForm() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
 
-        if (!name.trim() || !category || !description.trim()) {
-            alert("Nama, kategori, dan deskripsi wajib diisi")
+        if (!name.trim() || !description.trim() || !requesterName.trim() || !contactEmail.trim()) {
+            alert("Nama, deskripsi, nama pemohon, dan email wajib diisi")
             return
         }
 
         setIsSubmitting(true)
         try {
-            // In real app, this would call dataProvider.orgRequests.create()
-            await new Promise(resolve => setTimeout(resolve, 1500))
+            await dataProvider.orgRequests.create({
+                proposed_name: name,
+                proposed_slug: slug,
+                proposed_description: description,
+                requester_name: requesterName,
+                requester_email: contactEmail,
+                requester_phone: contactPhone,
+            })
+
             setIsSuccess(true)
         } catch (error) {
             console.error("Failed to submit:", error)
@@ -80,7 +77,7 @@ function RegisterOrgForm() {
         }
     }
 
-    const isFormValid = name.trim() && category && description.trim()
+    const isFormValid = name.trim() && description.trim() && requesterName.trim() && contactEmail.trim()
 
     if (isSuccess) {
         return (
@@ -172,24 +169,6 @@ function RegisterOrgForm() {
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Label htmlFor="category">
-                                            Kategori <span className="text-destructive">*</span>
-                                        </Label>
-                                        <Select value={category} onValueChange={setCategory}>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Pilih kategori organisasi" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {categories.map((cat) => (
-                                                    <SelectItem key={cat.value} value={cat.value}>
-                                                        {cat.label}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-
-                                    <div className="space-y-2">
                                         <Label htmlFor="description">
                                             Deskripsi Singkat <span className="text-destructive">*</span>
                                         </Label>
@@ -203,44 +182,28 @@ function RegisterOrgForm() {
                                     </div>
                                 </div>
 
-                                {/* Vision & Mission */}
-                                <div className="space-y-4 pt-4 border-t">
-                                    <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                                        <Target className="h-4 w-4" />
-                                        Visi & Misi
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label>Visi</Label>
-                                        <RichTextEditor
-                                            value={vision}
-                                            onChange={setVision}
-                                            placeholder="Visi organisasi Anda..."
-                                            minHeight={100}
-                                        />
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label>Misi</Label>
-                                        <RichTextEditor
-                                            value={mission}
-                                            onChange={setMission}
-                                            placeholder="Misi organisasi Anda..."
-                                            minHeight={100}
-                                        />
-                                    </div>
-                                </div>
-
                                 {/* Contact */}
                                 <div className="space-y-4 pt-4 border-t">
                                     <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                                         <Users className="h-4 w-4" />
-                                        Kontak
+                                        Data Pemohon & Kontak
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <Label htmlFor="requesterName">
+                                            Nama Pemohon <span className="text-destructive">*</span>
+                                        </Label>
+                                        <Input
+                                            id="requesterName"
+                                            value={requesterName}
+                                            onChange={(e) => setRequesterName(e.target.value)}
+                                            placeholder="Nama lengkap Anda"
+                                        />
                                     </div>
 
                                     <div className="grid gap-4 md:grid-cols-2">
                                         <div className="space-y-2">
-                                            <Label htmlFor="contactEmail">Email Organisasi</Label>
+                                            <Label htmlFor="contactEmail">Email Organisasi / Kontak <span className="text-destructive">*</span></Label>
                                             <Input
                                                 id="contactEmail"
                                                 type="email"
@@ -250,7 +213,7 @@ function RegisterOrgForm() {
                                             />
                                         </div>
                                         <div className="space-y-2">
-                                            <Label htmlFor="contactPhone">Nomor Telepon</Label>
+                                            <Label htmlFor="contactPhone">Nomor Telepon <span className="text-destructive">*</span></Label>
                                             <Input
                                                 id="contactPhone"
                                                 type="tel"

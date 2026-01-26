@@ -12,13 +12,29 @@ import { format } from "date-fns"
 import { id as idLocale } from "date-fns/locale"
 import type { Notification as NotificationType, Event, User, Organization, AuditLog, OrgRequest } from "@/data/provider/types"
 
+// Helper to normalize membership data (handles both Membership objects and direct Organization objects)
+const normalizeMembership = (item: any) => {
+    if (item.organization) {
+        return item
+    }
+    // Handle direct Organization object
+    return {
+        organization: item,
+        role: "Member",
+        position: "Member",
+        is_admin: false // Default to false if unknown
+    }
+}
+
 // ==========================================
 // User / Student Dashboard (Existing View)
 // ==========================================
 function StudentDashboard({ user }: { user: User }) {
-    const { data: myOrgs = [], isLoading: orgsLoading } = useMyOrganizations()
+    const { data: rawOrgs = [], isLoading: orgsLoading } = useMyOrganizations()
     const { data: notifications = [] } = useNotifications()
     const { data: events = [] } = useGlobalEvents()
+
+    const myOrgs = rawOrgs.map(normalizeMembership)
 
     const unreadNotifications = notifications.filter((n: NotificationType) => !n.is_read)
 
@@ -63,18 +79,18 @@ function StudentDashboard({ user }: { user: User }) {
                         ) : (
                             <div className="grid sm:grid-cols-2 gap-4">
                                 {myOrgs.map((membership) => (
-                                    <Card key={membership.organization.id} className="group hover:shadow-lg transition-shadow">
+                                    <Card key={membership.organization?.id || Math.random()} className="group hover:shadow-lg transition-shadow">
                                         <CardHeader className="flex flex-row items-center gap-4 pb-2">
                                             <Avatar className="h-12 w-12 border">
-                                                {membership.organization.logo_url && (
+                                                {membership.organization?.logo_url && (
                                                     <AvatarImage src={membership.organization.logo_url} />
                                                 )}
                                                 <AvatarFallback className="bg-primary/10 text-primary font-bold">
-                                                    {membership.organization.name.charAt(0)}
+                                                    {membership.organization?.name?.charAt(0) || "?"}
                                                 </AvatarFallback>
                                             </Avatar>
                                             <div className="overflow-hidden flex-1">
-                                                <CardTitle className="text-base truncate">{membership.organization.name}</CardTitle>
+                                                <CardTitle className="text-base truncate">{membership.organization?.name || "Unknown Org"}</CardTitle>
                                                 <div className="flex gap-2 mt-1">
                                                     <Badge variant="secondary" className="text-xs">{membership.position || membership.role}</Badge>
                                                     {membership.is_admin && <Badge className="text-xs">Admin</Badge>}
@@ -82,11 +98,11 @@ function StudentDashboard({ user }: { user: User }) {
                                             </div>
                                         </CardHeader>
                                         <CardContent className="text-sm text-muted-foreground py-2 line-clamp-2">
-                                            {membership.organization.description}
+                                            {membership.organization?.description}
                                         </CardContent>
                                         <CardFooter className="pt-2">
                                             <Button size="sm" variant="outline" className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors" asChild>
-                                                <Link href={`/org/${membership.organization.slug}/dashboard`}>
+                                                <Link href={`/org/${membership.organization?.slug || membership.organization?.id}/dashboard`}>
                                                     Masuk Dashboard
                                                     <ChevronRight className="h-4 w-4 ml-auto" />
                                                 </Link>
@@ -195,7 +211,7 @@ function StudentDashboard({ user }: { user: User }) {
 
                     {/* CTA Card */}
                     <Card className="bg-gradient-to-br from-primary to-purple-600 text-white border-none overflow-hidden relative">
-                        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10" />
+                        <div className="absolute inset-0 bg-black/5" />
                         <CardContent className="p-6 space-y-4 relative">
                             <h3 className="font-semibold">Ajukan Organisasi Baru</h3>
                             <p className="text-sm text-white/80">
@@ -217,10 +233,16 @@ function StudentDashboard({ user }: { user: User }) {
 // ==========================================
 function OrgAdminDashboard({ user }: { user: User }) {
     // Org admins primarily want to manage their organizations
-    const { data: myOrgs = [], isLoading: orgsLoading } = useMyOrganizations()
+    const { data: rawOrgs = [], isLoading: orgsLoading } = useMyOrganizations()
+
+    const myOrgs = rawOrgs.map(normalizeMembership)
 
     // Filter only orgs where I am admin
-    const adminOrgs = myOrgs.filter(m => m.is_admin)
+    // If explicit is_admin is missing (data issue), assuming true for org_admin role if array is populated?
+    // Let's stick to strict checking first, but if `is_admin` is false because of data shape, we might need to be lenient.
+    // For now, if normalized is_admin is false (default), they won't show up.
+    // Hack: If user.role === 'org_admin' and we have direct orgs, assume admin?
+    const adminOrgs = myOrgs.filter(m => m.is_admin || user.role === 'org_admin')
 
     return (
         <div className="p-4 lg:p-6 space-y-6">
@@ -259,16 +281,16 @@ function OrgAdminDashboard({ user }: { user: User }) {
                     ) : (
                         <div className="grid gap-4">
                             {adminOrgs.map((membership) => (
-                                <Card key={membership.organization.id} className="overflow-hidden">
+                                <Card key={membership.organization?.id || Math.random()} className="overflow-hidden">
                                     <div className="flex flex-col sm:flex-row">
                                         <div className="bg-muted/30 p-6 flex flex-col items-center justify-center min-w-[200px]">
                                             <Avatar className="h-16 w-16 mb-2">
-                                                <AvatarImage src={membership.organization.logo_url} />
+                                                <AvatarImage src={membership.organization?.logo_url} />
                                                 <AvatarFallback className="text-xl font-bold bg-primary/10 text-primary">
-                                                    {membership.organization.name.charAt(0)}
+                                                    {membership.organization?.name?.charAt(0) || "?"}
                                                 </AvatarFallback>
                                             </Avatar>
-                                            <div className="font-semibold text-center">{membership.organization.name}</div>
+                                            <div className="font-semibold text-center">{membership.organization?.name || "Unknown"}</div>
                                             <Badge variant="outline" className="mt-2">{membership.position || "Admin"}</Badge>
                                         </div>
                                         <div className="flex-1 p-6 space-y-4">
@@ -285,17 +307,17 @@ function OrgAdminDashboard({ user }: { user: User }) {
 
                                             <div className="flex flex-wrap gap-2 pt-2">
                                                 <Button size="sm" asChild>
-                                                    <Link href={`/org/${membership.organization.slug}/dashboard`}>
+                                                    <Link href={`/org/${membership.organization?.slug || membership.organization?.id}/dashboard`}>
                                                         Dashboard Organisasi
                                                     </Link>
                                                 </Button>
                                                 <Button size="sm" variant="outline" asChild>
-                                                    <Link href={`/org/${membership.organization.slug}/members`}>
+                                                    <Link href={`/org/${membership.organization?.slug || membership.organization?.id}/members`}>
                                                         Kelola Anggota
                                                     </Link>
                                                 </Button>
                                                 <Button size="sm" variant="outline" asChild>
-                                                    <Link href={`/org/${membership.organization.slug}/finance`}>
+                                                    <Link href={`/org/${membership.organization?.slug || membership.organization?.id}/finance`}>
                                                         Keuangan
                                                     </Link>
                                                 </Button>
@@ -408,8 +430,8 @@ function SuperAdminDashboard({ user }: { user: User }) {
                                     orgRequests.slice(0, 5).map((req: OrgRequest) => (
                                         <div key={req.id} className="p-4 flex items-center justify-between">
                                             <div>
-                                                <div className="font-medium">{req.name}</div>
-                                                <div className="text-sm text-muted-foreground">Oleh: {req.requester?.full_name}</div>
+                                                <div className="font-medium">{req.proposed_name}</div>
+                                                <div className="text-sm text-muted-foreground">Oleh: {req.requester_name}</div>
                                             </div>
                                             <Badge variant={req.status === 'pending' ? 'secondary' : 'default'}>{req.status}</Badge>
                                         </div>

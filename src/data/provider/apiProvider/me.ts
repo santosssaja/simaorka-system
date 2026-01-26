@@ -93,7 +93,7 @@ export const meApi = {
      * Get current user's organizations
      */
     async getMyOrganizations(): Promise<Array<{
-        organization: { id: string; name: string; slug: string; logo_url?: string; description?: string }
+        organization: { id: string; name: string; slug: string; logo_url?: string; description?: string; is_private: boolean }
         role: string
         position?: string
         is_admin: boolean

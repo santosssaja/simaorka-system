@@ -25,8 +25,14 @@ export const organizationsApi = {
         const response: any = await apiCall(
             apiClient.get<PaginatedResponse<Organization>>(`/orgs/?${queryParams.toString()}`)
         )
-        const data = response.data || response
-        return data.results || []
+        // Handle both response formats
+        if (response && Array.isArray(response.data)) {
+            return response.data
+        }
+        if (response && Array.isArray(response.results)) {
+            return response.results
+        }
+        return []
     },
 
     /**
@@ -36,8 +42,14 @@ export const organizationsApi = {
         const response: any = await apiCall(
             apiClient.get<PaginatedResponse<Organization>>("/orgs/public_list/")
         )
-        const data = response.data || response
-        return data.results || []
+        // Handle both response formats
+        if (response && Array.isArray(response.data)) {
+            return response.data
+        }
+        if (response && Array.isArray(response.results)) {
+            return response.results
+        }
+        return []
     },
 
     /**
@@ -118,7 +130,11 @@ export const organizationsApi = {
      * Apply to join organization
      */
     async apply(slug: string, note?: string): Promise<void> {
-        await apiClient.post(`/orgs/${slug}/apply/`, { note })
+        // User requested snippet uses empty body if no extra data
+        // But our API might support 'note'. We'll send it if provided.
+        // If not, sending empty object {} is safer than { note: undefined } if backend validation is strict.
+        const body = note ? { note } : {}
+        await apiClient.post(`/orgs/${slug}/apply/`, body)
     },
 
     /**

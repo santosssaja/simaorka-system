@@ -58,9 +58,9 @@ export default function AdminOrgsPage() {
                             <CardContent className="p-4">
                                 <div className="flex items-center gap-4">
                                     <Avatar className="h-12 w-12">
-                                        <AvatarImage src={org.logo_url} />
+                                        <AvatarImage src={org?.logo_url} />
                                         <AvatarFallback className="bg-primary/10 text-primary font-bold">
-                                            {org.name.charAt(0)}
+                                            {org?.name?.charAt(0) || "?"}
                                         </AvatarFallback>
                                     </Avatar>
                                     <div className="flex-1 min-w-0">

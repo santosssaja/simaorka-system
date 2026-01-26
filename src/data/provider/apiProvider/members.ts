@@ -72,7 +72,7 @@ export const applicationsApi = {
         if (status) params.set("status", status)
 
         const response = await apiCall(
-            apiClient.get<PaginatedResponse<OrgApplication>>(`/org-requests/?${params.toString()}`)
+            apiClient.get<PaginatedResponse<OrgApplication>>(`/orgs/${orgId}/applications/?${params.toString()}`)
         )
         return response.results ? response.results : (response as unknown as OrgApplication[])
     },

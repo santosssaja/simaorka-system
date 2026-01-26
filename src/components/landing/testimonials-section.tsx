@@ -10,19 +10,19 @@ const testimonials = [
     quote: "Dulu repot pakai Excel dan WA grup, sekarang semua terpusat. Laporan keuangan jadi lebih rapi dan transparan!",
     name: "Budi Santoso",
     role: "Ketua BEM Universitas",
-    avatar: "/professional-man-portrait.png",
+    avatar: "/placeholder-user.jpg",
   },
   {
     quote: "SIMAORKA memudahkan kami mengelola 50+ anggota dan puluhan acara setiap semester. Highly recommended!",
     name: "Siti Rahma",
     role: "Ketua UKM Robotika",
-    avatar: "/professional-woman-portrait.png",
+    avatar: "/placeholder-user.jpg",
   },
   {
     quote: "Sistem notifikasi real-time sangat membantu koordinasi. Tidak ada lagi info yang terlewat!",
     name: "Ahmad Fauzi",
     role: "Sekretaris HIMATIKA",
-    avatar: "/professional-man-portrait-student.jpg",
+    avatar: "/placeholder-user.jpg",
   },
 ]
 

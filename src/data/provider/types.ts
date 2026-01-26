@@ -66,10 +66,19 @@ export interface ApiError {
 }
 
 export interface PaginatedResponse<T> {
-    count: number
-    next: string | null
-    previous: string | null
-    results: T[]
+    count?: number
+    next?: string | null
+    previous?: string | null
+    results?: T[]
+    data?: T[]
+    meta?: {
+        count: number
+        next: string | null
+        previous: string | null
+        page_size: number
+        current_page: number
+        total_pages: number
+    }
 }
 
 export interface ListOrganizationsParams {
@@ -110,11 +119,16 @@ export interface Organization {
     category?: string // "Himpunan" | "UKM" | "BEM" | "Komunitas"
     location?: string
     is_private: boolean
-    is_open_member?: boolean
-    open_member_deadline?: string
+    open_member?: boolean // API response uses open_member
+    is_open_member?: boolean // Keeping for compatibility if needed, or remove
+    open_member_start_at?: string
+    open_member_end_at?: string
     status?: OrgStatus
     member_count?: number
     created_at?: string
+    finance_transparency?: "public" | "private"
+    finance_transparency_note?: string
+    contact_socials?: Record<string, string>
 }
 
 export interface OrganizationMember {
@@ -351,13 +365,18 @@ export interface RoleCertificate {
 // ============ Admin ============
 export interface OrgRequest {
     id: string
-    name: string
-    description: string
-    requester_id: string
-    requester?: User
-    status: "pending" | "approved" | "rejected"
+    proposed_name: string
+    proposed_slug: string
+    proposed_description: string
+    requester_name: string
+    requester_email: string
+    requester_phone: string
+    status: "pending" | "approved" | "rejected" | "submitted"
+    admin_note?: string
     created_at: string
-    reviewed_at?: string
+    updated_at: string
+    requester_user?: string
+    handled_by?: string
 }
 
 export interface AuditLog {

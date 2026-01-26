@@ -232,6 +232,18 @@ export function useMyApplicationStatus(orgId: string) {
     })
 }
 
+export function useApplyOrganization() {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: ({ slug, note }: { slug: string; note?: string }) =>
+            dataProvider.organizations.apply(slug, note),
+        onSuccess: (_, { slug }) => {
+            queryClient.invalidateQueries({ queryKey: ["applications", slug] })
+            // Also invalidate "me" applications status if it exists
+        },
+    })
+}
+
 // ============ Finance ============
 export function useFinanceLedger(orgId: string) {
     return useQuery({

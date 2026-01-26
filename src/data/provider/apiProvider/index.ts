@@ -20,6 +20,7 @@ import { votesApi } from "./votes"
 import { financeApi } from "./finance"
 import { adminApi } from "./admin"
 import { web3Api } from "./web3"
+import { orgRequestsApi } from "./orgRequests"
 
 /**
  * API Provider implementation
@@ -48,6 +49,9 @@ export const apiProvider: DataProvider = {
         },
         async forgotPassword(email) {
             return authApi.forgotPassword(email)
+        },
+        async changePassword(data) {
+            return authApi.changePassword(data)
         },
     },
 
@@ -110,6 +114,13 @@ export const apiProvider: DataProvider = {
                 my_organizations: orgs.slice(0, 5),
                 pending_applications: 0,
             }
+        },
+    },
+
+    // ============ Organizations ============
+    organizations: {
+        async apply(slug, note) {
+            return organizationsApi.apply(slug, note)
         },
     },
 
@@ -401,6 +412,13 @@ export const apiProvider: DataProvider = {
             return adminApi.getAuditLogs(params)
         },
     },
+
+    // ============ Org Requests ============
+    orgRequests: {
+        async create(data) {
+            await orgRequestsApi.create(data)
+        },
+    },
 }
 
 // Export individual modules for direct use
@@ -421,6 +439,7 @@ export {
     financeApi,
     adminApi,
     web3Api,
+    orgRequestsApi,
     tokenManager,
 }
 

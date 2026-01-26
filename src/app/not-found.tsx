@@ -1,7 +1,8 @@
+"use client"
 
 import Link from "next/link"
 import { Button } from "@/components/shared/ui/button"
-import { FileQuestion, Home, LayoutDashboard, ArrowLeft } from "lucide-react"
+import { FileQuestion, Home, LayoutDashboard } from "lucide-react"
 
 export default function NotFound() {
     return (
