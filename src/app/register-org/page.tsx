@@ -1,7 +1,7 @@
 "use client"
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
+import { useState, Suspense } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/shared/ui/card"
 import { Button } from "@/components/shared/ui/button"
 import { Input } from "@/components/shared/ui/input"
@@ -21,8 +21,10 @@ const categories = [
     { value: "Komunitas", label: "Komunitas" },
 ]
 
-export default function RegisterOrgPage() {
+function RegisterOrgForm() {
     const router = useRouter()
+    const searchParams = useSearchParams()
+    const from = searchParams.get("from")
 
     const [name, setName] = useState("")
     const [slug, setSlug] = useState("")
@@ -115,11 +117,11 @@ export default function RegisterOrgPage() {
         <div className="min-h-screen flex flex-col">
             <TopNav />
             <main className="flex-1 pt-20">
-                <div className="container max-w-3xl px-4 py-8">
+                <div className="container max-w-3xl mx-auto px-4 py-8">
                     <Button variant="ghost" className="mb-6" asChild>
-                        <Link href="/explore">
+                        <Link href={from === "dashboard" ? "/dashboard" : "/explore"}>
                             <ArrowLeft className="h-4 w-4 mr-2" />
-                            Kembali
+                            Kembali {from === "dashboard" ? "ke Dashboard" : ""}
                         </Link>
                     </Button>
 
@@ -286,5 +288,13 @@ export default function RegisterOrgPage() {
             </main>
             <Footer />
         </div>
+    )
+}
+
+export default function RegisterOrgPage() {
+    return (
+        <Suspense>
+            <RegisterOrgForm />
+        </Suspense>
     )
 }

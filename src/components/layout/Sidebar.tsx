@@ -4,6 +4,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/shared/ui/button"
+import { WalletConnect } from "../shared/web3/WalletConnect"
 import {
     LayoutDashboard,
     Users,
@@ -24,6 +25,7 @@ import {
 } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/shared/ui/avatar"
 import { OrgSwitcher } from "./OrgSwitcher"
+import { useLogout } from "@/data/queries"
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -90,10 +92,11 @@ export function Sidebar({ isOpen, setIsOpen, user, unreadCount = 0, className }:
         { href: "/admin/audit-logs", label: "Audit Log", icon: FileText },
     ]
 
+    // ... const router ...
+    const logoutMutation = useLogout()
+
     const handleLogout = async () => {
-        // Will be handled by provider
-        router.push("/")
-        router.refresh()
+        logoutMutation.mutate()
     }
 
     const navItems = currentOrgSlug ? orgNavItems : globalNavItems
@@ -244,7 +247,11 @@ export function Sidebar({ isOpen, setIsOpen, user, unreadCount = 0, className }:
             </nav>
 
             {/* Footer - User Menu */}
-            <div className="border-t border-border p-2">
+            <div className="border-t border-border p-2 space-y-2">
+                <div className={cn("flex justify-center", !isOpen && "px-0")}>
+                    <WalletConnect />
+                </div>
+
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button

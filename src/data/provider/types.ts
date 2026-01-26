@@ -8,8 +8,10 @@ export interface User {
     email: string
     full_name?: string
     avatar_url?: string
-    role?: string // "superadmin" | "user"
+    role?: string // "superadmin" | "org_admin" | "student"
     is_active: boolean
+    is_superuser?: boolean
+    is_staff?: boolean
 }
 
 export interface AuthLoginRequest {
@@ -22,6 +24,17 @@ export interface AuthRegisterRequest {
     password: string
     full_name: string
     nim?: string
+    faculty: string
+    major: string
+    entry_year: number
+}
+
+export interface AuthChangePasswordRequest {
+    old_password?: string
+    new_password: string
+    confirm_password?: string
+    password?: string // fallback if API differs
+    password_confirm?: string // fallback
 }
 
 export interface AuthLoginResponse {

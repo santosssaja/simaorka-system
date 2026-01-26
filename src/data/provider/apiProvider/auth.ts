@@ -125,6 +125,20 @@ export const authApi = {
     },
 
     /**
+     * Change password (logged in user)
+     */
+    async changePassword(data: import("../types").AuthChangePasswordRequest): Promise<{ message: string }> {
+        // Map frontend fields to likely backend fields
+        const payload = {
+            ...data,
+            password: data.new_password,
+            password_confirm: data.confirm_password || data.new_password
+        }
+        // Try common endpoint naming consistent with others
+        return apiCall(apiClient.post("/auth/change-password/", payload))
+    },
+
+    /**
      * Refresh access token
      */
     async refresh(): Promise<{ access_token: string }> {

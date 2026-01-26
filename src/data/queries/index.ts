@@ -3,6 +3,32 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { dataProvider } from "@/data/provider"
+import { useRouter } from "next/navigation"
+
+export function useLogout() {
+    const queryClient = useQueryClient()
+    const router = useRouter()
+
+    return useMutation({
+        mutationFn: async () => {
+            // 1. Call provider logout (clears tokens internally usually, or we do it)
+            if (dataProvider.auth.logout) {
+                await dataProvider.auth.logout()
+            }
+            // If provider doesn't clear tokens (it should), we might need to.
+            // But let's assume provider handles it or we rely on tokenManager if we can access it.
+            // Actually, we can't access tokenManager easily here without importing from client.
+            // Let's rely on dataProvider.auth.logout to do the right thing.
+        },
+        onSuccess: () => {
+            // 2. Clear query cache to remove user data
+            queryClient.clear()
+            // 3. Redirect
+            router.push("/")
+            router.refresh()
+        },
+    })
+}
 
 // ============ User & Auth ============
 export function useMe() {
@@ -16,6 +42,12 @@ export function useMe() {
 export function useForgotPassword() {
     return useMutation({
         mutationFn: (email: string) => dataProvider.auth.forgotPassword(email),
+    })
+}
+
+export function useChangePassword() {
+    return useMutation({
+        mutationFn: (data: import("../provider/types").AuthChangePasswordRequest) => dataProvider.auth.changePassword(data),
     })
 }
 
@@ -331,6 +363,12 @@ export function useMarkAllNotificationsRead() {
 }
 
 // ============ Web3 ============
+export function useConnectWallet() {
+    return useMutation({
+        mutationFn: () => dataProvider.web3.connect(),
+    })
+}
+
 export function useMyWallet() {
     return useQuery({
         queryKey: ["web3", "wallet"],

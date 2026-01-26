@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Home, Megaphone, Calendar, MoreHorizontal, Bell } from "lucide-react"
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/shared/ui/sheet"
-import { Button } from "@/components/shared/ui/button"
+import { WalletConnect } from "../shared/web3/WalletConnect"
 
 interface MobileBottomNavProps {
     className?: string
@@ -84,18 +84,23 @@ export function MobileBottomNav({ className, unreadCount = 0 }: MobileBottomNavP
                             <span className="text-xs font-medium">Lainnya</span>
                         </button>
                     </SheetTrigger>
-                    <SheetContent side="bottom" className="h-auto max-h-[60vh]">
-                        <div className="py-4 space-y-2">
-                            {moreItems.map((item) => (
-                                <SheetClose key={item.href} asChild>
-                                    <Link
-                                        href={item.href}
-                                        className="block px-4 py-3 rounded-lg text-base font-medium hover:bg-accent transition-colors"
-                                    >
-                                        {item.label}
-                                    </Link>
-                                </SheetClose>
-                            ))}
+                    <SheetContent side="bottom" className="h-auto max-h-[75vh]">
+                        <div className="py-4 space-y-4">
+                            <div className="flex justify-center border-b pb-4">
+                                <WalletConnect />
+                            </div>
+                            <div className="space-y-2">
+                                {moreItems.map((item) => (
+                                    <SheetClose key={item.href} asChild>
+                                        <Link
+                                            href={item.href}
+                                            className="block px-4 py-3 rounded-lg text-base font-medium hover:bg-accent transition-colors"
+                                        >
+                                            {item.label}
+                                        </Link>
+                                    </SheetClose>
+                                ))}
+                            </div>
                         </div>
                     </SheetContent>
                 </Sheet>

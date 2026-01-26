@@ -50,7 +50,10 @@ export const adminApi = {
         const response = await apiCall(
             apiClient.get<PaginatedResponse<OrgRequest>>("/admin/org-requests/")
         )
-        return response.results ? response.results : (response as unknown as OrgRequest[])
+        if (response && Array.isArray(response.results)) {
+            return response.results
+        }
+        return Array.isArray(response) ? response : []
     },
 
     /**
@@ -108,7 +111,10 @@ export const adminApi = {
         const response = await apiCall(
             apiClient.get<PaginatedResponse<AuditLog>>(`/admin/audit-logs/?${queryParams.toString()}`)
         )
-        return response.results ? response.results : (response as unknown as AuditLog[])
+        if (response && Array.isArray(response.results)) {
+            return response.results
+        }
+        return Array.isArray(response) ? response : []
     },
 
     /**

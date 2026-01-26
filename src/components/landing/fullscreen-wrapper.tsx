@@ -7,23 +7,31 @@ import { ChevronUp, ChevronDown } from "lucide-react"
 interface FullscreenWrapperProps {
     children: ReactNode
     sectionIds: string[]
+    onSectionChange?: (index: number) => void
 }
 
-export function FullscreenWrapper({ children, sectionIds }: FullscreenWrapperProps) {
+export function FullscreenWrapper({ children, sectionIds, onSectionChange }: FullscreenWrapperProps) {
     const containerRef = useRef<HTMLDivElement>(null)
     const [currentSection, setCurrentSection] = useState(0)
     const [isScrolling, setIsScrolling] = useState(false)
 
+    // Notify parent when currentSection changes
+    useEffect(() => {
+        if (onSectionChange) {
+            onSectionChange(currentSection)
+        }
+    }, [currentSection, onSectionChange])
+
     const scrollToSection = useCallback((index: number) => {
         if (index < 0 || index >= sectionIds.length || isScrolling) return
-        
+
         setIsScrolling(true)
         const section = document.getElementById(sectionIds[index])
         if (section) {
             section.scrollIntoView({ behavior: "smooth" })
             setCurrentSection(index)
         }
-        
+
         // Prevent rapid scrolling
         setTimeout(() => setIsScrolling(false), 800)
     }, [sectionIds, isScrolling])
@@ -47,7 +55,7 @@ export function FullscreenWrapper({ children, sectionIds }: FullscreenWrapperPro
     // Intersection Observer to track current section
     useEffect(() => {
         const observers: IntersectionObserver[] = []
-        
+
         sectionIds.forEach((id, index) => {
             const section = document.getElementById(id)
             if (!section) return
@@ -71,7 +79,7 @@ export function FullscreenWrapper({ children, sectionIds }: FullscreenWrapperPro
     }, [sectionIds])
 
     return (
-        <div 
+        <div
             ref={containerRef}
             className="h-screen overflow-y-auto snap-y snap-mandatory scroll-smooth"
         >
@@ -86,12 +94,11 @@ export function FullscreenWrapper({ children, sectionIds }: FullscreenWrapperPro
                         className={`group relative flex items-center justify-center transition-all duration-300`}
                         aria-label={`Go to section ${index + 1}`}
                     >
-                        <span 
-                            className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                                currentSection === index 
-                                    ? "bg-primary scale-125" 
+                        <span
+                            className={`w-3 h-3 rounded-full transition-all duration-300 ${currentSection === index
+                                    ? "bg-primary scale-125"
                                     : "bg-muted-foreground/30 hover:bg-muted-foreground/50"
-                            }`}
+                                }`}
                         />
                         <span className="absolute right-6 px-2 py-1 text-xs bg-background border rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                             {id.replace(/-/g, " ").replace(/^\w/, c => c.toUpperCase())}

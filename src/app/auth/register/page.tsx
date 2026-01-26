@@ -11,7 +11,6 @@ import { useRouter } from "next/navigation"
 import { useState, Suspense } from "react"
 import { BACKEND_MODE } from "@/lib/config"
 import { dataProvider } from "@/data/provider"
-import { RegisterRequest } from "@/data/provider/apiProvider/auth" // Need types if possible, or just implicit
 
 function SignUpForm() {
   const [email, setEmail] = useState("")
@@ -24,6 +23,7 @@ function SignUpForm() {
   const [repeatPassword, setRepeatPassword] = useState("")
 
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({})
   const [isLoading, setIsLoading] = useState(false)
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
   const router = useRouter()
@@ -32,6 +32,7 @@ function SignUpForm() {
     e.preventDefault()
     setIsLoading(true)
     setError(null)
+    setFieldErrors({})
 
     if (password !== repeatPassword) {
       setError("Password tidak cocok")
@@ -41,32 +42,55 @@ function SignUpForm() {
 
     try {
       if (BACKEND_MODE === "supabase") {
-        // TODO: Implement Supabase signUp if needed, or redirect
-        // For now, we reuse the pattern or throw unimplemented
+        // ... (supabase logic)
         throw new Error("Supabase signup not fully implemented in this view")
       } else {
         // Dummy or API mode
         if (BACKEND_MODE === "api") {
-          // Call register API
-          // We need to match RegisterRequest interface
           await dataProvider.auth.register({
             email,
             password,
             full_name: fullName,
-            nim
+            nim,
+            faculty,
+            major,
+            entry_year: parseInt(entryYear) || 0
           })
         } else {
-          // Dummy mode
-          // Simulate functionality
           await dataProvider.auth.loginGoogle()
         }
         router.push("/dashboard")
       }
-    } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred")
+    } catch (error: any) {
+      console.error("Register Error:", error)
+      if (error?.name === "ApiRequestError" && error?.details) {
+        // Map API details to field errors
+        // details: { field: [ { string: "msg", code: "code" } ] }
+        const newFieldErrors: Record<string, string[]> = {}
+        Object.keys(error.details).forEach(key => {
+          const msgs = error.details[key]
+          if (Array.isArray(msgs)) {
+            newFieldErrors[key] = msgs.map((m: any) => m.string || m.message || JSON.stringify(m))
+          }
+        })
+        setFieldErrors(newFieldErrors)
+        setError(error.message || "Terdapat kesalahan validasi")
+      } else {
+        setError(error instanceof Error ? error.message : "An error occurred")
+      }
     } finally {
       setIsLoading(false)
     }
+  }
+
+  // Helper to render error message
+  const renderError = (field: string) => {
+    if (!fieldErrors[field]) return null
+    return (
+      <p className="text-xs text-destructive mt-1">
+        {fieldErrors[field][0]}
+      </p>
+    )
   }
 
   const handleGoogleSignUp = async () => {
@@ -93,6 +117,8 @@ function SignUpForm() {
     }
   }
 
+  // ... (google handler) ...
+
   return (
     <div className="flex min-h-screen w-full items-center justify-center p-6 md:p-10">
       <div className="w-full max-w-sm md:max-w-md">
@@ -105,6 +131,8 @@ function SignUpForm() {
             <CardContent>
               <form onSubmit={handleSignUp}>
                 <div className="flex flex-col gap-4">
+
+                  {/* ... (Google Button) ... */}
                   <Button
                     type="button"
                     variant="outline"
@@ -152,6 +180,7 @@ function SignUpForm() {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                     />
+                    {renderError("full_name")}
                   </div>
                   <div className="grid gap-2">
                     <Label htmlFor="nim">NIM (Nomor Induk Mahasiswa)</Label>
@@ -163,6 +192,7 @@ function SignUpForm() {
                       value={nim}
                       onChange={(e) => setNim(e.target.value)}
                     />
+                    {renderError("nim")}
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
@@ -175,6 +205,7 @@ function SignUpForm() {
                         value={faculty}
                         onChange={(e) => setFaculty(e.target.value)}
                       />
+                      {renderError("faculty")}
                     </div>
                     <div className="grid gap-2">
                       <Label htmlFor="entryYear">Angkatan</Label>
@@ -186,6 +217,7 @@ function SignUpForm() {
                         value={entryYear}
                         onChange={(e) => setEntryYear(e.target.value)}
                       />
+                      {renderError("entry_year")}
                     </div>
                   </div>
 
@@ -198,6 +230,7 @@ function SignUpForm() {
                       value={major}
                       onChange={(e) => setMajor(e.target.value)}
                     />
+                    {renderError("major")}
                   </div>
 
                   <div className="grid gap-2">
@@ -210,6 +243,7 @@ function SignUpForm() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                     />
+                    {renderError("email")}
                   </div>
 
                   <div className="grid gap-2">
@@ -221,6 +255,7 @@ function SignUpForm() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                     />
+                    {renderError("password")}
                   </div>
                   <div className="grid gap-2">
                     <Label htmlFor="repeat-password">Ulangi Password</Label>

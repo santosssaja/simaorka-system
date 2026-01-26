@@ -20,7 +20,6 @@ import { TopNav } from "@/components/layout/TopNav"
 import { AboutSection } from "@/components/landing/about-section"
 import { TestimonialsSection } from "@/components/landing/testimonials-section"
 import { FAQSection } from "@/components/landing/faq-section"
-import { PartnersSection } from "@/components/landing/partners-section"
 import { Footer } from "@/components/landing/footer"
 import { FullscreenWrapper } from "@/components/landing/fullscreen-wrapper"
 import { FullscreenSection, AnimatedItem } from "@/components/landing/fullscreen-section"
@@ -104,88 +103,94 @@ const sectionIds = [
   "tentang",
   "testimonials",
   "tim",
-  "partners",
   "faq",
   "cta",
   "footer",
 ]
 
+import { useState } from "react"
+
 export default function LandingPage() {
+  const [currentSection, setCurrentSection] = useState(0)
+
   return (
     <div className="flex flex-col">
-      <TopNav />
+      <TopNav transparent isScrolled={currentSection > 0} />
 
-      <FullscreenWrapper sectionIds={sectionIds}>
+      <FullscreenWrapper sectionIds={sectionIds} onSectionChange={setCurrentSection}>
         {/* Hero Section */}
-        <FullscreenSection id="hero" background="gradient">
-          <div className="container px-4 md:px-6 pt-16">
-            {/* Background decorations */}
-            <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-gradient-to-bl from-primary/10 to-transparent rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-gradient-to-tr from-purple-500/10 to-transparent rounded-full blur-3xl pointer-events-none" />
+        <FullscreenSection id="hero" className="bg-[url('/modern-university-campus.png')] bg-cover bg-center text-white">
+          <div className="absolute inset-0 bg-black/60 z-0" />
 
-            <div className="max-w-4xl mx-auto text-center space-y-8 relative">
-              <AnimatedItem delay={0}>
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-sm font-medium text-primary">
-                  <Sparkles className="w-4 h-4" />
-                  Platform Manajemen Organisasi Modern
-                </div>
-              </AnimatedItem>
+          <div className="container relative z-10 px-4 md:px-6 h-full flex flex-col justify-center">
+            <div className="grid lg:grid-cols-2 gap-8 items-center">
+              <div className="space-y-6 text-left">
+                <AnimatedItem delay={0}>
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-medium text-white backdrop-blur-sm">
+                    <Sparkles className="w-3 h-3" />
+                    Platform Manajemen Organisasi Modern
+                  </div>
+                </AnimatedItem>
 
-              <AnimatedItem delay={0.1}>
-                <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-tight">
-                  Kelola Organisasi Kampus dengan{" "}
-                  <span className="bg-gradient-to-r from-primary via-purple-500 to-pink-500 bg-clip-text text-transparent">
-                    Lebih Mudah
-                  </span>
-                </h1>
-              </AnimatedItem>
+                <AnimatedItem delay={0.1}>
+                  <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight">
+                    Kelola Organisasi Kampus dengan{" "}
+                    <span className="text-primary bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-cyan-400">
+                      Lebih Mudah
+                    </span>
+                  </h1>
+                </AnimatedItem>
 
-              <AnimatedItem delay={0.2}>
-                <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-                  SIMAORKA adalah platform terintegrasi untuk mengelola organisasi kemahasiswaan.
-                  Transparansi, kolaborasi, dan kemudahan dalam satu dashboard.
-                </p>
-              </AnimatedItem>
+                <AnimatedItem delay={0.2}>
+                  <p className="text-base md:text-lg text-white/80 max-w-xl leading-relaxed">
+                    SIMAORKA adalah platform terintegrasi untuk mengelola organisasi kemahasiswaan.
+                    Transparansi, kolaborasi, dan kemudahan dalam satu dashboard.
+                  </p>
+                </AnimatedItem>
 
-              <AnimatedItem delay={0.3}>
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-                  <Button size="lg" asChild className="h-14 px-8 text-lg rounded-xl shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all">
-                    <Link href="/explore">
-                      Eksplor Organisasi
-                      <ArrowRight className="ml-2 h-5 w-5" />
-                    </Link>
-                  </Button>
-                  <Button size="lg" variant="outline" asChild className="h-14 px-8 text-lg rounded-xl">
-                    <Link href="/org-request">Ajukan Organisasi Baru</Link>
-                  </Button>
-                </div>
-              </AnimatedItem>
+                <AnimatedItem delay={0.3}>
+                  <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
+                    <Button size="lg" asChild className="h-11 px-6 text-base rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-900/20 transition-all w-full sm:w-auto">
+                      <Link href="/explore">
+                        Eksplor Organisasi
+                        <ArrowRight className="ml-2 h-4 w-4" />
+                      </Link>
+                    </Button>
+                    <Button size="lg" variant="outline" asChild className="h-11 px-6 text-base rounded-lg bg-white/10 text-white border-white/20 hover:bg-white/20 backdrop-blur-sm w-full sm:w-auto">
+                      <Link href="/register-org">Ajukan Organisasi Baru</Link>
+                    </Button>
+                  </div>
+                </AnimatedItem>
+              </div>
 
-              {/* Stats */}
-              <motion.div
-                className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto"
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.5, duration: 0.6 }}
-              >
-                {stats.map((stat, i) => (
-                  <motion.div
-                    key={i}
-                    className="text-center p-6 rounded-2xl bg-background/50 backdrop-blur-sm border border-border/50"
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.6 + i * 0.1, duration: 0.4 }}
-                  >
-                    <div className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
-                      {stat.value}
-                    </div>
-                    <div className="text-sm text-muted-foreground mt-1">{stat.label}</div>
-                  </motion.div>
-                ))}
-              </motion.div>
+              {/* Empty right column for layout balance against the image subject usually */}
+              <div className="hidden lg:block"></div>
             </div>
+
+            {/* Stats at bottom */}
+            <motion.div
+              className="mt-12 w-full"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.5, duration: 0.6 }}
+            >
+              <div className="">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl">
+                  {stats.map((stat, i) => (
+                    <div
+                      key={i}
+                      className="text-left p-3 sm:p-5 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 transition-colors"
+                    >
+                      <div className="text-xl md:text-3xl font-bold text-white">
+                        {stat.value}
+                      </div>
+                      <div className="text-xs sm:text-sm text-white/70 mt-0.5 font-medium">{stat.label}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
           </div>
         </FullscreenSection>
 
@@ -343,12 +348,7 @@ export default function LandingPage() {
           </div>
         </FullscreenSection>
 
-        {/* Partners Section */}
-        <FullscreenSection id="partners">
-          <PartnersSection />
-        </FullscreenSection>
-
-        {/* FAQ Section */}
+        {/* FAQ Section (Partners Removed) */}
         <FullscreenSection id="faq" background="muted">
           <FAQSection />
         </FullscreenSection>

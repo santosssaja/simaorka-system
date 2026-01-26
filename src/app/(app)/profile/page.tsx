@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
+import { API_URL } from "@/lib/config"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/shared/ui/card"
 import { Button } from "@/components/shared/ui/button"
 import { Input } from "@/components/shared/ui/input"
@@ -9,7 +10,8 @@ import { Textarea } from "@/components/shared/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shared/ui/tabs"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/shared/ui/avatar"
 import { Badge } from "@/components/shared/ui/badge"
-import { useMe, useMyProfile, useUpdateProfile, useUpdateAvatar } from "@/data/queries"
+import { useToast } from "@/components/shared/ui/use-toast"
+import { useMe, useMyProfile, useUpdateProfile, useUpdateAvatar, useChangePassword } from "@/data/queries"
 import {
     User, Mail, Camera, GraduationCap, X,
     Loader2, Save, Shield, Key, Bell, Palette, Edit2
@@ -20,6 +22,7 @@ export default function ProfilePage() {
     const { data: profile, isLoading: profileLoading } = useMyProfile()
     const updateProfileMutation = useUpdateProfile()
     const updateAvatarMutation = useUpdateAvatar()
+    const changePasswordMutation = useChangePassword()
     const fileInputRef = useRef<HTMLInputElement>(null)
 
     const [isEditing, setIsEditing] = useState(false)
@@ -47,6 +50,10 @@ export default function ProfilePage() {
         }
     }, [profile, user])
 
+    const { toast } = useToast()
+
+    // ... existing code ...
+
     const handleSave = async () => {
         try {
             await updateProfileMutation.mutateAsync({
@@ -58,10 +65,17 @@ export default function ProfilePage() {
                 bio,
             })
             setIsEditing(false)
-            alert("Profil berhasil disimpan!")
+            toast({
+                title: "Berhasil",
+                description: "Profil berhasil disimpan!",
+            })
         } catch (error) {
             console.error("Failed to save:", error)
-            alert("Gagal menyimpan profil")
+            toast({
+                variant: "destructive",
+                title: "Gagal",
+                description: "Gagal menyimpan profil.",
+            })
         }
     }
 
@@ -73,18 +87,31 @@ export default function ProfilePage() {
         const file = e.target.files?.[0]
         if (file) {
             if (file.size > 5 * 1024 * 1024) {
-                alert("Ukuran file terlalu besar (maks 5MB)")
+                toast({
+                    variant: "destructive",
+                    title: "File terlalu besar",
+                    description: "Ukuran file maksimal 5MB.",
+                })
                 return
             }
             try {
                 await updateAvatarMutation.mutateAsync(file)
-                alert("Foto profil berhasil diperbarui!")
+                toast({
+                    title: "Berhasil",
+                    description: "Foto profil berhasil diperbarui!",
+                })
             } catch (error) {
                 console.error("Upload failed", error)
-                alert("Gagal mengupload foto")
+                toast({
+                    variant: "destructive",
+                    title: "Gagal",
+                    description: "Gagal mengupload foto.",
+                })
             }
         }
     }
+
+
 
     const handleCancel = () => {
         setIsEditing(false)
@@ -114,25 +141,41 @@ export default function ProfilePage() {
     // Display values (fallback to empty dashes if not set)
     const displayValue = (val: string | undefined | null) => val || "-"
 
+    // Helper to clean up the backend's messy URL format
+    // Helper to format profile photo URL
+    const cleanProfilePhotoUrl = (url?: string | null) => {
+        if (!url) return undefined
+        if (url.startsWith("http")) return url
+
+        try {
+            const apiOrigin = new URL(API_URL).origin
+            return `${apiOrigin}${url}`
+        } catch {
+            return url
+        }
+    }
+
     return (
         <div className="container max-w-4xl py-8 px-4">
             {/* Header */}
             <div className="flex flex-col md:flex-row items-center md:items-start gap-6 mb-8 relative">
                 <div className="relative group">
                     <Avatar className="h-32 w-32 ring-4 ring-background shadow-xl">
-                        <AvatarImage src={profile?.profile_photo_url || user?.avatar_url} className="object-cover" />
+                        <AvatarImage src={cleanProfilePhotoUrl(profile?.profile_photo_url) || cleanProfilePhotoUrl(user?.avatar_url)} className="object-cover" />
                         <AvatarFallback className="text-4xl">{fullName?.charAt(0) || "U"}</AvatarFallback>
                     </Avatar>
-                    <div
-                        onClick={handleAvatarClick}
-                        className="absolute inset-0 bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
-                    >
-                        {updateAvatarMutation.isPending ? (
-                            <Loader2 className="h-8 w-8 text-white animate-spin" />
-                        ) : (
-                            <Camera className="h-8 w-8 text-white" />
-                        )}
-                    </div>
+                    {isEditing && (
+                        <div
+                            onClick={handleAvatarClick}
+                            className="absolute inset-0 bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
+                        >
+                            {updateAvatarMutation.isPending ? (
+                                <Loader2 className="h-8 w-8 text-white animate-spin" />
+                            ) : (
+                                <Camera className="h-8 w-8 text-white" />
+                            )}
+                        </div>
+                    )}
                     <input
                         type="file"
                         ref={fileInputRef}
@@ -321,15 +364,17 @@ export default function ProfilePage() {
                                 </div>
                                 <Badge variant="outline">Terverifikasi</Badge>
                             </div>
-                            <div className="flex items-center justify-between p-4 rounded-lg bg-muted/50">
-                                <div className="flex items-center gap-3">
-                                    <Key className="h-5 w-5 text-muted-foreground" />
-                                    <div>
+                            <div className="flex items-start justify-between p-4 rounded-lg bg-muted/50">
+                                <div className="flex items-start gap-3 flex-1">
+                                    <Key className="h-5 w-5 text-muted-foreground mt-1" />
+                                    <div className="flex-1 space-y-3">
                                         <p className="font-medium">Password</p>
-                                        <p className="text-sm text-muted-foreground">Ubah password akun</p>
+                                        <p className="text-sm text-muted-foreground">Ubah password akun secara berkala untuk keamanan.</p>
                                     </div>
                                 </div>
-                                <Button variant="outline" size="sm">Ubah</Button>
+                                <Button variant="outline" size="sm" asChild>
+                                    <a href="/auth/change-password">Ubah</a>
+                                </Button>
                             </div>
                         </CardContent>
                     </Card>

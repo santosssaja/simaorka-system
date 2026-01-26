@@ -42,6 +42,7 @@ export interface DataProvider {
         logout(): Promise<void>
         getSession(): Promise<{ user: User } | null>
         forgotPassword(email: string): Promise<{ message: string }>
+        changePassword(data: import("./types").AuthChangePasswordRequest): Promise<{ message: string }>
     }
 
     // ============ Me ============

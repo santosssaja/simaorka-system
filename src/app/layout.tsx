@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 import { QueryProvider } from "@/data/queries/provider"
+import { Toaster } from "@/components/shared/ui/toaster"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" })
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" })
@@ -42,6 +43,7 @@ export default function RootLayout({
       <body className="font-sans antialiased min-h-screen bg-background">
         <QueryProvider>
           {children}
+          <Toaster />
         </QueryProvider>
         <Analytics />
       </body>

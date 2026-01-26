@@ -16,7 +16,30 @@ export const meApi = {
      */
     async get(): Promise<User | null> {
         try {
-            return await apiCall(apiClient.get<User>("/me/"))
+            const response: any = await apiCall(apiClient.get<User>("/me/"))
+            const rawUser = response.data || response
+
+            // Normalize User object (Handling nested profile) similar to auth.ts
+            // Logic:
+            // is_superuser=True -> 'superadmin'
+            // is_staff=True -> 'org_admin'
+            // is_staff=False -> 'student'
+
+            let derivedRole = "student"
+            if (rawUser.is_superuser) derivedRole = "superadmin"
+            else if (rawUser.is_staff) derivedRole = "org_admin"
+
+            return {
+                id: rawUser.id,
+                email: rawUser.email,
+                is_active: rawUser.is_active,
+                role: derivedRole,
+                is_superuser: rawUser.is_superuser,
+                is_staff: rawUser.is_staff,
+                // Flatten profile if it exists, otherwise check top-level
+                full_name: rawUser.profile?.full_name || rawUser.full_name,
+                avatar_url: rawUser.profile?.profile_photo_url || rawUser.avatar_url,
+            }
         } catch (e) {
             return null
         }
@@ -27,7 +50,8 @@ export const meApi = {
      */
     async getProfile(): Promise<StudentProfile | null> {
         try {
-            return await apiCall(apiClient.get<StudentProfile>("/me/profile/"))
+            const response: any = await apiCall(apiClient.get<StudentProfile>("/me/profile/"))
+            return response.data || response
         } catch {
             return null
         }
@@ -61,9 +85,7 @@ export const meApi = {
         const formData = new FormData()
         formData.append("file", file)
         return apiCall(
-            apiClient.post<{ avatar_url: string }>("/uploads/profile-photo/", formData, {
-                headers: { "Content-Type": "multipart/form-data" },
-            })
+            apiClient.post<{ avatar_url: string }>("/uploads/profile-photo", formData)
         )
     },
 

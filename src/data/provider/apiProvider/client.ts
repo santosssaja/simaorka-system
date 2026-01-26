@@ -5,6 +5,7 @@ import { API_URL } from "@/lib/config"
 const API_BASE = API_URL
 
 import Cookies from "js-cookie"
+import type { ApiError, PaginatedResponse } from "../types"
 
 const TOKEN_KEYS = {
     ACCESS: "simaorka_access_token",
@@ -51,9 +52,20 @@ export const tokenManager = {
     },
 }
 
-// API Error type
-import type { ApiError, PaginatedResponse } from "../types"
 export type { ApiError, PaginatedResponse }
+
+// Custom API Error class to preserve details
+export class ApiRequestError extends Error {
+    code?: string
+    details?: any
+
+    constructor(message: string, code?: string, details?: any) {
+        super(message)
+        this.name = "ApiRequestError"
+        this.code = code
+        this.details = details
+    }
+}
 
 // Helper to extract error message
 export function getErrorMessage(error: unknown): string {
@@ -171,10 +183,15 @@ export const apiClient = {
 
         if (!response.ok) {
             let errorMessage = `HTTP ${response.status}`
+            let errorCode = "UNKNOWN"
+            let errorDetails = undefined
+
             try {
                 const errorData = await response.json()
-                if (errorData?.error?.message) {
-                    errorMessage = errorData.error.message
+                if (errorData?.error) {
+                    errorMessage = errorData.error.message || errorMessage
+                    errorCode = errorData.error.code || errorCode
+                    errorDetails = errorData.error.details // Capture details
                 } else if (errorData?.detail) {
                     errorMessage = errorData.detail
                 } else if (errorData?.message) {
@@ -183,7 +200,7 @@ export const apiClient = {
             } catch {
                 // Ignore JSON parse error
             }
-            throw new Error(errorMessage)
+            throw new ApiRequestError(errorMessage, errorCode, errorDetails)
         }
 
         // Handle no content response
@@ -224,6 +241,9 @@ export async function apiCall<T>(
         const response = await promise
         return response.data
     } catch (error) {
+        if (error instanceof ApiRequestError) {
+            throw error
+        }
         throw new Error(getErrorMessage(error))
     }
 }

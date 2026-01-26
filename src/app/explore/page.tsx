@@ -73,6 +73,14 @@ export default function ExplorePage() {
                                 className="h-14 pl-12 pr-4 text-lg rounded-2xl border-2 focus:border-primary"
                             />
                         </div>
+
+                        <div className="flex justify-center pt-2">
+                            <Button variant="link" asChild className="text-muted-foreground hover:text-primary">
+                                <Link href="/register-org">
+                                    Ingin mendaftarkan organisasi baru? Klik di sini
+                                </Link>
+                            </Button>
+                        </div>
                     </div>
                 </div>
             </div>
